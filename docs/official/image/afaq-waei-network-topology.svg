@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1400" viewBox="0 0 2800 1400" role="img" aria-labelledby="title description">
+  <title id="title">Afaq Waei Digital Knowledge Services — CloudSim 3.0.3 Network Topology</title>
+  <desc id="description">A centralized hierarchical-star network with exactly 16 nodes and 15 bidirectional links. Every link displays its assumed bandwidth and delay.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#435b70"/>
+    </marker>
+    <style>
+      text { font-family: Arial, "Segoe UI", sans-serif; fill: #142a3b; }
+      .title { font-size: 42px; font-weight: 700; }
+      .subtitle { font-size: 24px; fill: #526a7c; }
+      .section-label { font-size: 21px; font-weight: 700; letter-spacing: 1.1px; fill: #526a7c; }
+      .edge { fill: none; stroke: #435b70; stroke-width: 4; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .edge-label { fill: #ffffff; stroke: #b7c5d0; stroke-width: 1.5; }
+      .edge-text { font-size: 19px; font-weight: 700; text-anchor: middle; }
+      .node { stroke-width: 3; }
+      .router { fill: #fff3e3; stroke: #bd7225; }
+      .core { fill: #e8f0fa; stroke: #285c88; }
+      .access { fill: #e9f4f8; stroke: #337b98; }
+      .team-server { fill: #edf4ee; stroke: #477656; }
+      .shared { fill: #f3edfa; stroke: #77569a; }
+      .node-id { font-size: 27px; font-weight: 700; text-anchor: middle; }
+      .node-title { font-size: 20px; font-weight: 600; text-anchor: middle; }
+      .node-ar { font-size: 19px; text-anchor: middle; }
+      .note { font-size: 19px; fill: #435b70; }
+      .small-note { font-size: 17px; fill: #526a7c; }
+    </style>
+  </defs>
+
+  <rect width="2800" height="1400" fill="#f7fafc"/>
+  <text class="title" x="1400" y="58" text-anchor="middle">آفاق وعي للخدمات المعرفية الرقمية</text>
+  <text class="subtitle" x="1400" y="98" text-anchor="middle">Centralized Hierarchical-Star Network · CloudSim 3.0.3</text>
+  <text class="small-note" x="1400" y="132" text-anchor="middle">16 topology nodes · 15 bidirectional links · assumed simulation parameters, not measured production values</text>
+
+  <text class="section-label" x="1400" y="305" text-anchor="middle">NETWORK GATEWAY &amp; CORE</text>
+  <text class="section-label" x="1400" y="640" text-anchor="middle">TEAM ACCESS SEGMENTS</text>
+  <text class="section-label" x="1400" y="960" text-anchor="middle">TEAM COMPUTING RESOURCES</text>
+  <text class="section-label" x="285" y="350" text-anchor="middle">SHARED INFRASTRUCTURE · البنية المشتركة</text>
+  <text class="section-label" x="2515" y="350" text-anchor="middle">SHARED INFRASTRUCTURE · البنية المشتركة</text>
+
+  <g aria-label="All 15 bidirectional network links">
+    <path class="edge" data-edge-id="R1-CS1" d="M1400 230 V370"/>
+    <path class="edge" data-edge-id="CS1-APP1" d="M1220 430 H450"/>
+    <path class="edge" data-edge-id="CS1-DB1" d="M1580 430 H2350"/>
+
+    <path class="edge" data-edge-id="CS1-AS1" d="M1400 490 C1400 560 260 590 260 690"/>
+    <path class="edge" data-edge-id="CS1-AS2" d="M1400 490 C1400 560 708 590 708 690"/>
+    <path class="edge" data-edge-id="CS1-AS3" d="M1400 490 C1400 560 1156 590 1156 690"/>
+    <path class="edge" data-edge-id="CS1-AS4" d="M1400 490 C1400 560 1604 590 1604 690"/>
+    <path class="edge" data-edge-id="CS1-AS5" d="M1400 490 C1400 560 2052 590 2052 690"/>
+    <path class="edge" data-edge-id="CS1-AS6" d="M1400 490 C1400 560 2500 590 2500 690"/>
+
+    <path class="edge" data-edge-id="AS1-TS1" d="M260 815 V1010"/>
+    <path class="edge" data-edge-id="AS2-TS2" d="M708 815 V1010"/>
+    <path class="edge" data-edge-id="AS3-TS3" d="M1156 815 V1010"/>
+    <path class="edge" data-edge-id="AS4-TS4" d="M1604 815 V1010"/>
+    <path class="edge" data-edge-id="AS5-TS5" d="M2052 815 V1010"/>
+    <path class="edge" data-edge-id="AS6-TS6" d="M2500 815 V1010"/>
+  </g>
+
+  <g aria-label="Bandwidth and delay for every link">
+    <g transform="translate(1450 270)">
+      <rect class="edge-label" x="0" y="-30" width="230" height="60" rx="12"/>
+      <text class="edge-text" x="115" y="-4">1,000 Mbps</text>
+      <text class="edge-text" x="115" y="20">2 ms</text>
+    </g>
+    <g transform="translate(835 430)">
+      <rect class="edge-label" x="-112" y="-30" width="224" height="60" rx="12"/>
+      <text class="edge-text" x="0" y="-4">10,000 Mbps</text>
+      <text class="edge-text" x="0" y="20">1 ms</text>
+    </g>
+    <g transform="translate(1965 430)">
+      <rect class="edge-label" x="-112" y="-30" width="224" height="60" rx="12"/>
+      <text class="edge-text" x="0" y="-4">10,000 Mbps</text>
+      <text class="edge-text" x="0" y="20">1 ms</text>
+    </g>
+
+    <g transform="translate(830 590)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1054 590)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1278 590)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1502 590)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1726 590)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1950 590)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+
+    <g transform="translate(260 900)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(708 900)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1156 900)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(1604 900)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(2052 900)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+    <g transform="translate(2500 900)">
+      <rect class="edge-label" x="-100" y="-28" width="200" height="56" rx="10"/>
+      <text class="edge-text" x="0" y="-3">1,000 Mbps</text><text class="edge-text" x="0" y="21">1 ms</text>
+    </g>
+  </g>
+
+  <g data-node-id="R1">
+    <rect class="node router" x="1260" y="130" width="280" height="100" rx="18"/>
+    <text class="node-id" x="1400" y="169">R1 · Router</text>
+    <text class="node-ar" x="1400" y="203">بوابة الشبكة الخارجية</text>
+  </g>
+  <g data-node-id="CS1">
+    <rect class="node core" x="1220" y="370" width="360" height="120" rx="18"/>
+    <text class="node-id" x="1400" y="415">CS1 · Core Switch</text>
+    <text class="node-ar" x="1400" y="455">نقطة توزيع الشبكة المركزية</text>
+  </g>
+
+  <g data-node-id="APP1">
+    <rect class="node shared" x="120" y="370" width="330" height="120" rx="18"/>
+    <text class="node-id" x="285" y="415">APP1</text>
+    <text class="node-title" x="285" y="445">Application Server</text>
+    <text class="node-ar" x="285" y="473">خادم التطبيقات المشتركة</text>
+  </g>
+  <g data-node-id="DB1">
+    <rect class="node shared" x="2350" y="370" width="330" height="120" rx="18"/>
+    <text class="node-id" x="2515" y="415">DB1</text>
+    <text class="node-title" x="2515" y="445">Database Server</text>
+    <text class="node-ar" x="2515" y="473">خادم قاعدة البيانات المركزية</text>
+  </g>
+
+  <g data-node-id="AS1">
+    <rect class="node access" x="80" y="690" width="360" height="125" rx="17"/>
+    <text class="node-id" x="260" y="734">AS1 · Access Switch</text>
+    <text class="node-ar" x="260" y="773">مبدّل وصول · Team 01</text>
+  </g>
+  <g data-node-id="AS2">
+    <rect class="node access" x="528" y="690" width="360" height="125" rx="17"/>
+    <text class="node-id" x="708" y="734">AS2 · Access Switch</text>
+    <text class="node-ar" x="708" y="773">مبدّل وصول · Team 02</text>
+  </g>
+  <g data-node-id="AS3">
+    <rect class="node access" x="976" y="690" width="360" height="125" rx="17"/>
+    <text class="node-id" x="1156" y="734">AS3 · Access Switch</text>
+    <text class="node-ar" x="1156" y="773">مبدّل وصول · Team 03</text>
+  </g>
+  <g data-node-id="AS4">
+    <rect class="node access" x="1424" y="690" width="360" height="125" rx="17"/>
+    <text class="node-id" x="1604" y="734">AS4 · Access Switch</text>
+    <text class="node-ar" x="1604" y="773">مبدّل وصول · Team 04</text>
+  </g>
+  <g data-node-id="AS5">
+    <rect class="node access" x="1872" y="690" width="360" height="125" rx="17"/>
+    <text class="node-id" x="2052" y="734">AS5 · Access Switch</text>
+    <text class="node-ar" x="2052" y="773">مبدّل وصول · Team 05</text>
+  </g>
+  <g data-node-id="AS6">
+    <rect class="node access" x="2320" y="690" width="360" height="125" rx="17"/>
+    <text class="node-id" x="2500" y="734">AS6 · Access Switch</text>
+    <text class="node-ar" x="2500" y="773">مبدّل وصول · Team 06</text>
+  </g>
+
+  <g data-node-id="TS1">
+    <rect class="node team-server" x="80" y="1010" width="360" height="135" rx="17"/>
+    <text class="node-id" x="260" y="1050">TS1 · Team 01 Server</text>
+    <text class="node-title" x="260" y="1083">Content &amp; Publishing</text>
+    <text class="node-ar" x="260" y="1116">خادم المحتوى والنشر</text>
+  </g>
+  <g data-node-id="TS2">
+    <rect class="node team-server" x="528" y="1010" width="360" height="135" rx="17"/>
+    <text class="node-id" x="708" y="1050">TS2 · Team 02 Server</text>
+    <text class="node-title" x="708" y="1083">Platform &amp; User Services</text>
+    <text class="node-ar" x="708" y="1116">خدمات المنصة والمستفيدين</text>
+  </g>
+  <g data-node-id="TS3">
+    <rect class="node team-server" x="976" y="1010" width="360" height="135" rx="17"/>
+    <text class="node-id" x="1156" y="1050">TS3 · Team 03 Server</text>
+    <text class="node-title" x="1156" y="1083">Sales &amp; Orders</text>
+    <text class="node-ar" x="1156" y="1116">المبيعات والطلبات</text>
+  </g>
+  <g data-node-id="TS4">
+    <rect class="node team-server" x="1424" y="1010" width="360" height="135" rx="17"/>
+    <text class="node-id" x="1604" y="1050">TS4 · Team 04 Server</text>
+    <text class="node-title" x="1604" y="1083">Partnerships</text>
+    <text class="node-ar" x="1604" y="1116">الشراكات المعرفية</text>
+  </g>
+  <g data-node-id="TS5">
+    <rect class="node team-server" x="1872" y="1010" width="360" height="135" rx="17"/>
+    <text class="node-id" x="2052" y="1050">TS5 · Team 05 Server</text>
+    <text class="node-title" x="2052" y="1083">Agents &amp; Referrals</text>
+    <text class="node-ar" x="2052" y="1116">المناديب والإحالات</text>
+  </g>
+  <g data-node-id="TS6">
+    <rect class="node team-server" x="2320" y="1010" width="360" height="135" rx="17"/>
+    <text class="node-id" x="2500" y="1050">TS6 · Team 06 Server</text>
+    <text class="node-title" x="2500" y="1083">Finance &amp; Revenue</text>
+    <text class="node-ar" x="2500" y="1116">الإدارة المالية والإيرادات</text>
+  </g>
+
+  <text class="note" x="1400" y="1245" text-anchor="middle">All links are bidirectional. Bandwidth and delay values are scenario assumptions, not measured production-network values.</text>
+  <text class="small-note" x="1400" y="1280" text-anchor="middle">No additional firewall, Internet node, VLAN gateway, or network link is included in the 16-node / 15-link design.</text>
+  <text class="small-note" x="1400" y="1335" text-anchor="middle">Team Server labels identify service roles; they do not define VM counts, user counts, or workload volumes.</text>
+</svg>

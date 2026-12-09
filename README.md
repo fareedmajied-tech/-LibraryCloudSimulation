@@ -1,1 +1,175 @@
-# -LibraryCloudSimulation
+# محاكاة أفاق وعي للحوسبة السحابية
+
+مشروع Java أكاديمي يستخدم **CloudSim 3.0.3** لمحاكاة موارد شركة أفاق وعي، ومقارنة سياسات وضع الآلات الافتراضية وجدولة المهام، وتقدير التكاليف التعليمية، وفحص طوبولوجيا شبكة منفصلة.
+
+> **حالة التحقق الحالية:** تجميع ملفات Java الـ15 باستخدام JDK 21 وملفات JAR المحلية نجح. محاولة تشغيل المحاكاة لم تؤكد بدء جلسة خلال 120 ثانية؛ لا توجد جلسة نشطة عند الفحص، وملف CSV غير موجود. النتائج الاقتصادية في [`COST_ANALYSIS_RESULTS.txt`](COST_ANALYSIS_RESULTS.txt) نتائج مسجلة سابقًا وليست إعادة تشغيل حديثة. التفاصيل في [`docs/VALIDATION.md`](docs/VALIDATION.md).
+
+## المحتويات
+
+- [المتطلبات](#المتطلبات)
+- [بنية المشروع](#بنية-المشروع)
+- [توثيق الكود وJavaDoc](#توثيق-الكود-وجافادوك)
+- [الإعداد والتشغيل](#الإعداد-والتشغيل)
+- [إعداد المحاكاة الأساسي](#إعداد-المحاكاة-الأساسي)
+- [منهجية التكلفة](#منهجية-التكلفة)
+- [تصدير نتائج Cloudlet](#تصدير-نتائج-cloudlet)
+- [النموذج الشبكي وحدوده](#النموذج-الشبكي-وحدوده)
+- [التقرير الأكاديمي](#التقرير-الأكاديمي)
+- [التحقق والحالة الحالية](#التحقق-والحالة-الحالية)
+
+## المتطلبات
+
+- Java SE 21.
+- CloudSim 3.0.3؛ لا يستهدف المشروع إصدارًا أحدث.
+- Apache Commons Math 3.6.1.
+- Eclipse IDE أو أدوات Java المكافئة.
+
+توجد ملفات JAR المطلوبة محليًا داخل `lib/`، ويرتبط Eclipse بها بمسارات نسبية في `.classpath`؛ لذلك لا يعتمد إعداد Build Path على مجلد Downloads أو مسار جهاز بعينه. مصدر CloudSim مرفق لتصفح الأصناف داخل Eclipse. تراخيص CloudSim وCommons Math وإشعاراتهما محفوظة في `lib/licenses/`.
+
+## بنية المشروع
+
+```text
+.classpath
+lib/
+├── cloudsim-3.0.3.jar
+├── cloudsim-3.0.3-sources.jar
+├── commons-math3-3.6.1.jar
+└── licenses/
+docs/
+├── official/
+│   ├── index.html
+│   └── image/
+│       ├── afaq-waei-compute-flow.svg
+│       └── afaq-waei-network-topology.svg
+└── ...
+src/
+└── simulation/
+    ├── compute/
+    │   ├── CompanyCloudSimulation.java
+    │   ├── SchedulingComparisonRunner.java
+    │   ├── FitVmAllocationPolicy.java
+    │   ├── EconomicComparisonRunner.java
+    │   ├── PricingConfiguration.java
+    │   ├── VmCostCalculator.java
+    │   ├── CloudletCostAllocator.java
+    │   └── CloudletCsvExporter.java
+    └── network/
+        ├── AfaqWaeiNetworkSimulation.java
+        ├── NetworkTest01.java
+        ├── model/
+        │   ├── NetworkNode.java
+        │   ├── NetworkLink.java
+        │   ├── NetworkTopologyModel.java
+        │   └── NetworkTransferCalculator.java
+        └── validation/
+            └── NetworkValidator.java
+```
+
+الملفات المصدرية مقسمة حسب المجال: `compute` لمحاكاة مركز البيانات والتكلفة والجدولة، و`network` لتعريف الشبكة وفحصها وتجارب الحزم. نتائج التكلفة المسجلة سابقًا محفوظة في جذر المشروع.
+
+## توثيق الكود وJavaDoc
+
+تبدأ ملفات Java الخمسة عشر بترويسة توضح الملف والحزمة والغرض والمسؤوليات والاعتماديات وموقع الصنف ضمن المعمارية. توثق JavaDoc الواجهات الأساسية والسجلات والمُنشئات وطرق التنفيذ المهمة، مع توضيح الوحدات والقيود والخوارزميات.
+
+الفصل **Software Implementation & Code Documentation** في [`docs/official/index.html`](docs/official/index.html) يشرح أسماء الأصناف الفعلية وتوزيع الحزم وتدفق المحاكاة وإعدادات CloudSim ومعادلات الجدولة والتكلفة والشبكة، مع أمثلة تشغيل مطابقة للكود. الشروحات التفصيلية بالعربية، وأسماء الأنواع والمصطلحات البرمجية محفوظة كما في المصدر.
+
+لتوليد JavaDoc والتحقق من الروابط والتوثيق باستخدام JDK 21، نفّذ من جذر المشروع:
+
+```powershell
+javadoc -Werror -Xdoclint:all -encoding UTF-8 `
+    -classpath 'lib\cloudsim-3.0.3.jar;lib\commons-math3-3.6.1.jar' `
+    -sourcepath 'src' `
+    -d "$env:TEMP\LibraryCloudSimulation-javadoc" `
+    -subpackages simulation
+```
+
+لا يُعد إنشاء JavaDoc أو نجاح التجميع دليلًا على تشغيل المحاكاة أو وجود CSV صالح؛ راجع [سجل التحقق](docs/VALIDATION.md) قبل اعتماد نتائج تشغيلية.
+
+## الإعداد والتشغيل
+
+### إعداد Eclipse
+
+1. استورد مجلد المشروع الحالي كـ **Existing Projects into Workspace**.
+2. استخدم JDK 21 للمشروع.
+3. تأكد أن Eclipse حلّ مداخل JAR النسبية في `lib/` وأن **JRE System Library** مضبوط على JavaSE-21.
+4. شغّل نقطة الدخول المناسبة باستخدام **Run As → Java Application**.
+
+### نقاط الدخول
+
+| نقطة الدخول | الغرض |
+|---|---|
+| `simulation.compute.CompanyCloudSimulation` | تشغيل المحاكاة الأساسية، جمع النتائج، ومحاولة تصدير CSV بعد اكتمالها |
+| `simulation.compute.EconomicComparisonRunner` | مقارنة ملفات Economy وBalanced وPerformance وحساب التكلفة التعليمية |
+| `simulation.compute.SchedulingComparisonRunner` | مقارنة First/Best/Worst Fit مع TimeShared وSpaceShared |
+| `simulation.network.AfaqWaeiNetworkSimulation` | التحقق من الطوبولوجيا وتشغيل مجسات نقل منفصلة |
+| `simulation.network.NetworkTest01` | اختبار تهيئة CloudSim 3.0.3 الأساسي |
+
+### التجميع والتشغيل من PowerShell
+
+عيّن المتغيرين إلى مساري JAR المحليين، ثم نفّذ من جذر المشروع:
+
+```powershell
+$cloudsimJar = (Resolve-Path 'lib\cloudsim-3.0.3.jar').Path
+$commonsMathJar = (Resolve-Path 'lib\commons-math3-3.6.1.jar').Path
+$sources = Get-ChildItem -Path 'src' -Filter '*.java' -Recurse |
+    ForEach-Object { $_.FullName }
+
+New-Item -ItemType Directory -Force -Path 'bin' | Out-Null
+javac -encoding UTF-8 -source 21 -target 21 `
+    -cp "$cloudsimJar;$commonsMathJar" -d 'bin' $sources
+```
+
+بعد نجاح التجميع، شغّل نقطة دخول واحدة في كل مرة:
+
+```powershell
+java -cp "bin;$cloudsimJar;$commonsMathJar" simulation.compute.CompanyCloudSimulation
+```
+
+شغّل الأوامر من جذر المشروع؛ تُكتب النتائج في `results/csv/` نسبةً إلى مجلد العمل الحالي. استبدل اسم الفئة لتشغيل تجربة أخرى. يُعاد تهيئة CloudSim لكل تجربة داخل مشغّلي المقارنة؛ لا تدمج نتائج تشغيلين مختلفين على أنها تجربة واحدة.
+
+## إعداد المحاكاة الأساسي
+
+القيم الافتراضية في `CompanyCloudSimulation.SimulationConfig.defaults()`:
+
+- 6 Hosts، لكل منها 8 PEs و20,000 MIPS.
+- 32,768 MiB RAM و1,000,000 MiB تخزين و10,000 Mbps لكل Host.
+- 12 VM و18 Cloudlet.
+- جدولة VM على Host باستخدام `VmSchedulerTimeShared`.
+
+تُنشأ علاقات Cloudlet–VM من تعيينات Requirement 3، وتُجمع نتائج التنفيذ بعد انتهاء CloudSim. لا تُستنتج أرقام Host من أرقام VM؛ تُستخدم خريطة التخصيص الفعلية.
+
+## منهجية التكلفة
+
+أسعار `PricingConfiguration.educationalDefaults()` افتراضات تعليمية وليست أسعار مزوّد سحابي. يحسب `VmCostCalculator` مكونات CPU وRAM والتخزين، ويترك تكلفة نقل البيانات غير متاحة عند غياب قياس فعلي.
+
+في تصدير Cloudlet، تُوزع **تكلفة CPU المحجوزة للـVM فقط** على Cloudlets التابعة لها بنسبة `Cloudlet.getActualCPUTime()`. لا تُكرر تكاليف RAM أو التخزين على كل Cloudlet؛ تبقى على مستوى VM أو التجربة. لا تُستخدم أحجام ملفات Cloudlet كبديل عن قياس نقل الشبكة. التفاصيل الرقمية المسجلة موجودة في [`COST_ANALYSIS_RESULTS.txt`](COST_ANALYSIS_RESULTS.txt).
+
+## تصدير نتائج Cloudlet
+
+المسار النسبي المستهدف:
+
+```text
+results/csv/afaq_waei_cloudlet_results.csv
+```
+
+يحافظ الملف على الأعمدة والترتيب التاليين:
+
+```text
+CloudletId,VMId,HostId,StartTime,FinishTime,ExecutionTime,Cost,Status
+```
+
+`ExecutionTime` هو زمن CPU الفعلي الذي يعيده CloudSim، وليس بالضرورة `FinishTime - StartTime`. تمثيل القيمة غير المتاحة هو `N/A`. ينشأ الملف بعد جمع نتائج المحاكاة، ثم يتحقق المصدّر من العنوان وعدد الأعمدة والصفوف ومطابقة القيم للسجلات. **لا تعتبر التصدير ناجحًا قبل وجود الملف والتحقق منه فعليًا.**
+
+## النموذج الشبكي وحدوده
+
+يعرّف `NetworkTopologyModel` طوبولوجيا من 16 عقدة و15 وصلة، ويتحقق `NetworkValidator` من هوية العقد والوصلات واتصال الرسم البياني. يستخدم `AfaqWaeiNetworkSimulation` مجسات CloudSim بحجم 1 Mbit للتحقق من التأخير الانتشاري وزمن التسلسل.
+
+المجسات اختبارات منفصلة؛ لا تحاكي ازدحام الوصلات أو الطوابير أو تنافس تدفقات متعددة. كما أنها غير مرتبطة بأحمال Cloudlet في تجارب التكلفة. لذلك لا تمثل نتائجها قياسًا لنقل بيانات Cloudlet.
+
+## التقرير الأكاديمي
+
+النسخة المعتمدة للعمل والتحديث هي [`docs/official/index.html`](docs/official/index.html)، وأصولها المحلية في `docs/official/image/`. تتضمن رسومات SVG قابلة للتحرير لطوبولوجيا الشبكة وتدفق محاكاة الحوسبة، إضافة إلى مصدر Mermaid لمخطط الفرق. بقي ملف المصدر الأصلي على Desktop دون تعديل؛ ولم يُنشأ PDF لأن المستخدم سيتولى تصديره من HTML.
+
+## التحقق والحالة الحالية
+
+راجع [`docs/VALIDATION.md`](docs/VALIDATION.md) لسجل التحقق والقيود المعروفة. عند ظهور مخرجات قديمة، نفّذ تنظيفًا وإعادة بناء للمشروع في Eclipse قبل اعتماد النتائج؛ يجب أن يحترم توزيع Economy حد 8 PEs لكل Host، لا حد MIPS وحده.

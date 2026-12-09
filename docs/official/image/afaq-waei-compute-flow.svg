@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" viewBox="0 0 1600 780" role="img" aria-labelledby="title description">
+  <title id="title">Afaq Waei CloudSim Compute Simulation Flow</title>
+  <desc id="description">A single compute simulation flow from initialization through actual CloudSim result collection and validated CSV export, with an independent network-probe lane.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#435b70"/>
+    </marker>
+    <style>
+      text { font-family: Arial, "Segoe UI", sans-serif; fill: #142a3b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 20px; fill: #526a7c; }
+      .lane-label { font-size: 19px; font-weight: 700; letter-spacing: 1px; fill: #526a7c; }
+      .card { stroke-width: 2.5; rx: 18; }
+      .input { fill: #e8f0fa; stroke: #285c88; }
+      .resource { fill: #e9f4f8; stroke: #337b98; }
+      .run { fill: #fff3e3; stroke: #bd7225; }
+      .result { fill: #edf4ee; stroke: #477656; }
+      .export { fill: #f3edfa; stroke: #77569a; }
+      .network { fill: #f7fafc; stroke: #6a7e8d; }
+      .card-title { font-size: 21px; font-weight: 700; text-anchor: middle; }
+      .body { font-size: 17px; text-anchor: middle; }
+      .note { font-size: 15px; fill: #526a7c; text-anchor: middle; }
+      .flow { fill: none; stroke: #435b70; stroke-width: 3; marker-end: url(#arrow); }
+      .separation { stroke: #a7b6c2; stroke-width: 2; stroke-dasharray: 9 8; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="780" fill="#f7fafc"/>
+  <text class="title" x="800" y="52" text-anchor="middle">Afaq Waei · CloudSim 3.0.3 Compute Workflow</text>
+  <text class="subtitle" x="800" y="84" text-anchor="middle">One simulation run · actual CloudSim records · no second simulation for export</text>
+
+  <g aria-label="Compute simulation workflow">
+    <rect class="card input" x="45" y="145" width="260" height="220"/>
+    <text class="card-title" x="175" y="190">1 · Initialize</text>
+    <text class="body" x="175" y="232">
+      <tspan x="175">Java SE 21</tspan>
+      <tspan x="175" dy="27">CloudSim 3.0.3</tspan>
+      <tspan x="175" dy="27">Create Datacenter</tspan>
+      <tspan x="175" dy="27">Validate configuration</tspan>
+    </text>
+
+    <rect class="card resource" x="360" y="145" width="260" height="220"/>
+    <text class="card-title" x="490" y="190">2 · Resources</text>
+    <text class="body" x="490" y="232">
+      <tspan x="490">6 Hosts · 8 PEs each</tspan>
+      <tspan x="490" dy="27">12 VMs</tspan>
+      <tspan x="490" dy="27">18 Cloudlets</tspan>
+      <tspan x="490" dy="27">Explicit VM bindings</tspan>
+    </text>
+
+    <rect class="card run" x="675" y="145" width="260" height="220"/>
+    <text class="card-title" x="805" y="190">3 · Run Once</text>
+    <text class="body" x="805" y="232">
+      <tspan x="805">Submit workload</tspan>
+      <tspan x="805" dy="27">Start CloudSim</tspan>
+      <tspan x="805" dy="27">Wait for completion</tspan>
+      <tspan x="805" dy="27">Then collect results</tspan>
+    </text>
+
+    <rect class="card result" x="990" y="145" width="260" height="220"/>
+    <text class="card-title" x="1120" y="190">4 · Actual Results</text>
+    <text class="body" x="1120" y="232">
+      <tspan x="1120">Cloudlet ID and status</tspan>
+      <tspan x="1120" dy="27">Start / finish / CPU time</tspan>
+      <tspan x="1120" dy="27">Verified VM-to-Host map</tspan>
+      <tspan x="1120" dy="27">CPU cost allocation</tspan>
+    </text>
+
+    <rect class="card export" x="1305" y="145" width="260" height="220"/>
+    <text class="card-title" x="1435" y="190">5 · CSV Export</text>
+    <text class="body" x="1435" y="232">
+      <tspan x="1435">UTF-8 · 8 required columns</tspan>
+      <tspan x="1435" dy="27">results/csv/</tspan>
+      <tspan x="1435" dy="27">Parse and compare rows</tspan>
+      <tspan x="1435" dy="27">Report PASS only if valid</tspan>
+    </text>
+
+    <path class="flow" d="M305 255 H348"/>
+    <path class="flow" d="M620 255 H663"/>
+    <path class="flow" d="M935 255 H978"/>
+    <path class="flow" d="M1250 255 H1293"/>
+  </g>
+
+  <line class="separation" x1="70" y1="435" x2="1530" y2="435"/>
+  <text class="lane-label" x="800" y="478" text-anchor="middle">INDEPENDENT NETWORK PROBES · NOT CLOUDLET DATA TRANSFERS</text>
+
+  <g aria-label="Independent network probe workflow">
+    <rect class="card network" x="205" y="520" width="330" height="150"/>
+    <text class="card-title" x="370" y="564">Approved Topology</text>
+    <text class="body" x="370" y="605">
+      <tspan x="370">16 nodes · 15 links</tspan>
+      <tspan x="370" dy="27">NetworkTopology</tspan>
+    </text>
+
+    <rect class="card network" x="635" y="520" width="330" height="150"/>
+    <text class="card-title" x="800" y="564">Isolated Probe Events</text>
+    <text class="body" x="800" y="605">
+      <tspan x="800">Four 1-Mbit probes</tspan>
+      <tspan x="800" dy="27">No queue or contention model</tspan>
+    </text>
+
+    <rect class="card network" x="1065" y="520" width="330" height="150"/>
+    <text class="card-title" x="1230" y="564">Measured Probe Delays</text>
+    <text class="body" x="1230" y="605">
+      <tspan x="1230">Compared with calculated paths</tspan>
+      <tspan x="1230" dy="27">Transfer cost remains unavailable</tspan>
+    </text>
+
+    <path class="flow" d="M535 595 H623"/>
+    <path class="flow" d="M965 595 H1053"/>
+  </g>
+
+  <text class="note" x="800" y="728" text-anchor="middle">Network probes are deliberately separate from the compute simulation and its Cloudlet cost records.</text>
+</svg>
