@@ -626,7 +626,7 @@ public final class CompanyCloudSimulation {
             }
             double allocatedCost = returnedCloudlets.stream()
                     .filter(cloudlet -> cloudlet.getVmId() == vm.getId())
-                    .map(cloudletCpuCosts::get)
+                    .map(cloudlet -> cloudletCpuCosts.get(cloudlet.getCloudletId()))
                     .filter(cost -> cost != null && cost.isPresent())
                     .mapToDouble(OptionalDouble::getAsDouble)
                     .sum();
