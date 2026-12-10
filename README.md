@@ -53,23 +53,25 @@ src/
     │   ├── VmCostCalculator.java
     │   ├── CloudletCostAllocator.java
     │   └── CloudletCsvExporter.java
-    └── network/
-        ├── AfaqWaeiNetworkSimulation.java
-        ├── NetworkTest01.java
-        ├── model/
-        │   ├── NetworkNode.java
-        │   ├── NetworkLink.java
-        │   ├── NetworkTopologyModel.java
-        │   └── NetworkTransferCalculator.java
-        └── validation/
-            └── NetworkValidator.java
+    ├── network/
+    │   ├── AfaqWaeiNetworkSimulation.java
+    │   ├── NetworkTest01.java
+    │   ├── model/
+    │   │   ├── NetworkNode.java
+    │   │   ├── NetworkLink.java
+    │   │   ├── NetworkTopologyModel.java
+    │   │   └── NetworkTransferCalculator.java
+    │   └── validation/
+    │       └── NetworkValidator.java
+    └── io/
+        └── CsvReportWriter.java
 ```
 
 الملفات المصدرية مقسمة حسب المجال: `compute` لمحاكاة مركز البيانات والتكلفة والجدولة، و`network` لتعريف الشبكة وفحصها وتجارب الحزم. نتائج التكلفة المسجلة سابقًا محفوظة في جذر المشروع.
 
 ## توثيق الكود وJavaDoc
 
-تبدأ ملفات Java الخمسة عشر بترويسة توضح الملف والحزمة والغرض والمسؤوليات والاعتماديات وموقع الصنف ضمن المعمارية. توثق JavaDoc الواجهات الأساسية والسجلات والمُنشئات وطرق التنفيذ المهمة، مع توضيح الوحدات والقيود والخوارزميات.
+تبدأ ملفات Java الستة عشر بترويسة توضح الملف والحزمة والغرض والمسؤوليات والاعتماديات وموقع الصنف ضمن المعمارية. توثق JavaDoc الواجهات الأساسية والسجلات والمُنشئات وطرق التنفيذ المهمة، مع توضيح الوحدات والقيود والخوارزميات.
 
 الفصل **Software Implementation & Code Documentation** في [`docs/official/index.html`](docs/official/index.html) يشرح أسماء الأصناف الفعلية وتوزيع الحزم وتدفق المحاكاة وإعدادات CloudSim ومعادلات الجدولة والتكلفة والشبكة، مع أمثلة تشغيل مطابقة للكود. الشروحات التفصيلية بالعربية، وأسماء الأنواع والمصطلحات البرمجية محفوظة كما في المصدر.
 
@@ -103,6 +105,18 @@ javadoc -Werror -Xdoclint:all -encoding UTF-8 `
 | `simulation.compute.SchedulingComparisonRunner` | مقارنة First/Best/Worst Fit مع TimeShared وSpaceShared |
 | `simulation.network.AfaqWaeiNetworkSimulation` | التحقق من الطوبولوجيا وتشغيل مجسات نقل منفصلة |
 | `simulation.network.NetworkTest01` | اختبار تهيئة CloudSim 3.0.3 الأساسي |
+
+ينشئ كل برنامج مستقل تقرير CSV خاصًا به في `results/csv/` بعد اكتماله. ملفات النتائج هي:
+
+| البرنامج | ملف CSV |
+|---|---|
+| `CompanyCloudSimulation` | `afaq_waei_cloudlet_results.csv` — سجل لكل Cloudlet |
+| `EconomicComparisonRunner` | `afaq_waei_economic_comparison.csv` — سجل لكل ملف VM اقتصادي |
+| `SchedulingComparisonRunner` | `afaq_waei_scheduling_comparison.csv` — سجل لكل تجربة placement/scheduler من التجارب الست |
+| `AfaqWaeiNetworkSimulation` | `afaq_waei_network_probes.csv` — سجل لكل مجس شبكة تم التحقق منه |
+| `NetworkTest01` | `cloudsim_initialization_test.csv` — نتيجة اختبار التهيئة |
+
+تُكتب الملفات بترميز UTF-8 وتُستبدل عند إعادة تشغيل البرنامج نفسه. ينشأ مجلد `results/csv` تلقائيًا. البرامج لا تعيد تشغيل CloudSim من أجل التصدير؛ كل CSV يُكتب بعد انتهاء تشغيل البرنامج وجمع نتائجه.
 
 ### التجميع والتشغيل من PowerShell
 

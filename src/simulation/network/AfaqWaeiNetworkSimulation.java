@@ -11,11 +11,15 @@
  */
 package simulation.network;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.nio.file.Path;
 
 import org.cloudbus.cloudsim.Log;
 import org.cloudbus.cloudsim.NetworkTopology;
@@ -23,6 +27,7 @@ import org.cloudbus.cloudsim.core.CloudSim;
 import org.cloudbus.cloudsim.core.SimEntity;
 import org.cloudbus.cloudsim.core.SimEvent;
 
+import simulation.io.CsvReportWriter;
 import simulation.network.model.NetworkLink;
 import simulation.network.model.NetworkNode;
 import simulation.network.model.NetworkTopologyModel;
@@ -124,6 +129,24 @@ public final class AfaqWaeiNetworkSimulation {
         CloudSim.startSimulation();
         CloudSim.stopSimulation();
         results.verify(probes);
+        exportProbeResults(results.csvRows(probes));
+    }
+
+    private static void exportProbeResults(List<List<String>> rows) {
+        List<String> header = List.of(
+                "Probe", "Source", "Destination", "PacketSizeMbit", "PathNodes",
+                "PropagationDelayMs", "SerializationDelayMs", "ExpectedTotalDelayMs",
+                "MeasuredTotalDelayMs", "AbsoluteErrorMs", "Status");
+        try {
+            CsvReportWriter.ExportSummary summary = CsvReportWriter.write(
+                    CsvReportWriter.OUTPUT_DIRECTORY.resolve("afaq_waei_network_probes.csv"),
+                    header,
+                    rows);
+            System.out.printf("[CSV PASS] Network probes: %s (%d probe rows)%n",
+                    summary.outputPath(), summary.exportedRows());
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Could not write the network probe CSV.", exception);
+        }
     }
 
     /**
@@ -239,6 +262,35 @@ public final class AfaqWaeiNetworkSimulation {
                         probe.pathTransfer().totalDelayMilliseconds(),
                         result.actualDelayMilliseconds());
             }
+        }
+
+        private List<List<String>> csvRows(List<Probe> expectedProbes) {
+            List<List<String>> rows = new ArrayList<>(expectedProbes.size());
+            for (Probe probe : expectedProbes) {
+                ProbeResult result = received.get(probe.label());
+                if (result == null) {
+                    throw new IllegalStateException("Cannot export missing probe result: " + probe.label());
+                }
+                double expected = probe.pathTransfer().totalDelayMilliseconds();
+                double measured = result.actualDelayMilliseconds();
+                rows.add(List.of(
+                        probe.label(),
+                        probe.sourceId(),
+                        probe.destinationId(),
+                        formatNumber(probe.packetSizeMegabits()),
+                        String.join(" -> ", probe.pathTransfer().nodeIds()),
+                        formatNumber(probe.pathTransfer().propagationDelayMilliseconds()),
+                        formatNumber(probe.pathTransfer().serializationDelayMilliseconds()),
+                        formatNumber(expected),
+                        formatNumber(measured),
+                        formatNumber(Math.abs(measured - expected)),
+                        "PASS"));
+            }
+            return List.copyOf(rows);
+        }
+
+        private static String formatNumber(double value) {
+            return String.format(Locale.US, "%.6f", value);
         }
     }
 

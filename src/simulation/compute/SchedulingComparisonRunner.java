@@ -12,6 +12,8 @@
  */
 package simulation.compute;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Comparator;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.nio.file.Path;
 
 import org.cloudbus.cloudsim.Cloudlet;
 import org.cloudbus.cloudsim.CloudletScheduler;
@@ -39,6 +42,7 @@ import org.cloudbus.cloudsim.core.CloudSim;
 import org.cloudbus.cloudsim.core.SimEvent;
 
 import simulation.compute.FitVmAllocationPolicy.Strategy;
+import simulation.io.CsvReportWriter;
 
 /**
  * Runs a controlled 3 × 2 experiment over VM placement and Cloudlet scheduling policies.
@@ -103,8 +107,65 @@ public final class SchedulingComparisonRunner {
 
         verifyCloudletSchedulerSemantics(config, CloudletSchedulerTimeShared::new, "TimeShared");
         verifyCloudletSchedulerSemantics(config, CloudletSchedulerSpaceShared::new, "SpaceShared");
+        exportComparisonCsv(results);
         printComparison(results);
         printMeasurementDefinitions();
+    }
+
+    private static void exportComparisonCsv(List<ExperimentResult> results) {
+        List<String> header = List.of(
+                "Experiment", "VmPlacement", "CloudletScheduler", "Hosts",
+                "VMsRequested", "VMsCreated", "CloudletsSubmitted", "CloudletsSuccessful",
+                "CloudletsFailedOrUnreturned", "AverageCpuExecutionSeconds", "MaximumCpuExecutionSeconds",
+                "TotalCpuExecutionSeconds", "AverageWaitingSeconds", "MaximumWaitingSeconds",
+                "MakespanSeconds", "CompletedWorkMI", "DatacenterCpuWorkUtilizationPercent",
+                "AverageHostCpuWorkUtilizationPercent", "AverageVmCpuWorkUtilizationPercent",
+                "CpuReservationPercent", "RamReservationPercent", "BandwidthReservationPercent",
+                "StorageReservationPercent", "SimulationEndSeconds");
+        List<List<String>> rows = results.stream()
+                .map(result -> {
+                    Metrics metrics = result.metrics();
+                    return List.of(
+                            result.experiment().id(),
+                            result.experiment().vmPlacement().name(),
+                            result.experiment().cloudletSchedulerName(),
+                            Integer.toString(result.hosts().size()),
+                            Integer.toString(result.requestedVms()),
+                            Integer.toString(result.vmHostIds().size()),
+                            Integer.toString(result.submittedCloudlets()),
+                            Integer.toString(result.completedCloudlets()),
+                            Integer.toString(result.failedCloudlets()),
+                            formatNumber(metrics.averageCpuTimeSeconds()),
+                            formatNumber(metrics.maximumCpuTimeSeconds()),
+                            formatNumber(metrics.totalCpuTimeSeconds()),
+                            formatNumber(metrics.averageWaitingSeconds()),
+                            formatNumber(metrics.maximumWaitingSeconds()),
+                            formatNumber(metrics.makespanSeconds()),
+                            Long.toString(metrics.completedWorkMi()),
+                            formatNumber(metrics.datacenterCpuUtilizationPercent()),
+                            formatNumber(metrics.averageHostCpuUtilizationPercent()),
+                            formatNumber(metrics.averageVmCpuUtilizationPercent()),
+                            formatNumber(metrics.cpuReservationPercent()),
+                            formatNumber(metrics.ramAllocationPercent()),
+                            formatNumber(metrics.bandwidthAllocationPercent()),
+                            formatNumber(metrics.storageAllocationPercent()),
+                            formatNumber(metrics.simulationEndSeconds()));
+                })
+                .toList();
+        try {
+            CsvReportWriter.ExportSummary summary = CsvReportWriter.write(
+                    CsvReportWriter.OUTPUT_DIRECTORY.resolve("afaq_waei_scheduling_comparison.csv"),
+                    header,
+                    rows);
+            System.out.printf("[CSV PASS] Scheduling comparison: %s (%d experiment rows)%n",
+                    summary.outputPath(), summary.exportedRows());
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Could not write the scheduling comparison CSV.", exception);
+        }
+    }
+
+    private static String formatNumber(double value) {
+        return String.format(Locale.US, "%.6f", value);
     }
 
     /**

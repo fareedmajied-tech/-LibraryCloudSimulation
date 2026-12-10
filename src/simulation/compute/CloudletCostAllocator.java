@@ -10,6 +10,7 @@
  */
 package simulation.compute;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +21,9 @@ import java.util.OptionalDouble;
  *
  * <p>For Cloudlet {@code i} on VM {@code v}, allocation is
  * {@code VM_CPU_Cost(v) × CPU_Time(i) / Σ CPU_Time(j)} for all Cloudlets {@code j} on {@code v}.
- * Thus allocations for a VM with valid positive total CPU time reconcile to its CPU cost.
- * Missing measurements or a zero-time denominator produce an unavailable value.</p>
+ * The final positive-time Cloudlet receives the remaining fractional precision so floating-point
+ * rounding cannot leave a small unreconciled VM balance. Missing measurements or a zero-time
+ * denominator produce an unavailable value.</p>
  */
 public final class CloudletCostAllocator {
 
@@ -63,17 +65,40 @@ public final class CloudletCostAllocator {
         }
 
         Map<Integer, OptionalDouble> allocations = new LinkedHashMap<>();
+        Map<Integer, List<CloudletCpuUsage>> cloudletsByVm = new LinkedHashMap<>();
         for (CloudletCpuUsage cloudlet : cloudlets) {
-            Double vmCpuCost = cpuCostByVmUsd.get(cloudlet.vmId());
-            double vmCpuTime = cpuTimeByVm.getOrDefault(cloudlet.vmId(), 0.0);
-            if (vmCpuCost == null || cloudlet.actualCpuTimeSeconds() < 0.0 || vmCpuTime <= 0.0) {
-                allocations.put(cloudlet.cloudletId(), OptionalDouble.empty());
-            } else {
-                allocations.put(
-                        cloudlet.cloudletId(),
-                        OptionalDouble.of(vmCpuCost
-                                * cloudlet.actualCpuTimeSeconds()
-                                / vmCpuTime));
+            cloudletsByVm.computeIfAbsent(cloudlet.vmId(), ignored -> new ArrayList<>()).add(cloudlet);
+        }
+
+        for (Map.Entry<Integer, List<CloudletCpuUsage>> entry : cloudletsByVm.entrySet()) {
+            int vmId = entry.getKey();
+            Double vmCpuCost = cpuCostByVmUsd.get(vmId);
+            double vmCpuTime = cpuTimeByVm.getOrDefault(vmId, 0.0);
+            List<CloudletCpuUsage> vmCloudlets = entry.getValue();
+            int lastPositiveTimeIndex = -1;
+            for (int index = 0; index < vmCloudlets.size(); index++) {
+                if (vmCloudlets.get(index).actualCpuTimeSeconds() > 0.0) {
+                    lastPositiveTimeIndex = index;
+                }
+            }
+
+            double allocatedSoFar = 0.0;
+            for (int index = 0; index < vmCloudlets.size(); index++) {
+                CloudletCpuUsage cloudlet = vmCloudlets.get(index);
+                double cpuTime = cloudlet.actualCpuTimeSeconds();
+                if (vmCpuCost == null || cpuTime < 0.0 || vmCpuTime <= 0.0) {
+                    allocations.put(cloudlet.cloudletId(), OptionalDouble.empty());
+                } else if (cpuTime == 0.0) {
+                    allocations.put(cloudlet.cloudletId(), OptionalDouble.of(0.0));
+                } else {
+                    // Bound each proportional share by the remaining cost; assign the residual last.
+                    double remainingCost = Math.max(0.0, vmCpuCost - allocatedSoFar);
+                    double share = index == lastPositiveTimeIndex
+                            ? remainingCost
+                            : Math.min(remainingCost, vmCpuCost * (cpuTime / vmCpuTime));
+                    allocations.put(cloudlet.cloudletId(), OptionalDouble.of(share));
+                    allocatedSoFar += share;
+                }
             }
         }
         return Map.copyOf(allocations);

@@ -11,6 +11,8 @@
  */
 package simulation.compute;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -19,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.nio.file.Path;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
@@ -34,6 +37,7 @@ import org.cloudbus.cloudsim.VmAllocationPolicySimple;
 import org.cloudbus.cloudsim.core.CloudSim;
 import org.cloudbus.cloudsim.core.SimEvent;
 
+import simulation.io.CsvReportWriter;
 /**
  * Runs three controlled cost experiments while holding Hosts, workload, mappings, and schedulers constant.
  *
@@ -91,8 +95,46 @@ public final class EconomicComparisonRunner {
             results.add(result);
         }
 
+        exportScenarioCsv(results);
         printEconomicComparison(results);
         printLimitations();
+    }
+
+    private static void exportScenarioCsv(List<ScenarioResult> results) {
+        List<String> header = List.of(
+                "Scenario", "VMsRequested", "VMsCreated", "CloudletsSubmitted",
+                "CloudletsSuccessful", "CloudletsFailed", "AverageExecutionSeconds",
+                "AverageWaitingSeconds", "MakespanSeconds", "CpuCostUSD", "RamCostUSD",
+                "StorageCostUSD", "ReservedBandwidthEstimateUSD", "MeasuredSubtotalUSD",
+                "ModeledTotalEstimateUSD");
+        List<List<String>> rows = results.stream()
+                .map(result -> List.of(
+                        result.scenario().name(),
+                        Integer.toString(result.requestedVms()),
+                        Integer.toString(result.createdVms()),
+                        Integer.toString(result.submittedCloudlets()),
+                        Integer.toString(result.completedCloudlets()),
+                        Integer.toString(result.failedCloudlets()),
+                        formatOptional(result.metrics().averageExecutionSeconds()),
+                        formatOptional(result.metrics().averageWaitingSeconds()),
+                        formatOptional(result.metrics().makespanSeconds()),
+                        money(result.aggregateCost().cpuUsd()),
+                        money(result.aggregateCost().memoryUsd()),
+                        money(result.aggregateCost().storageUsd()),
+                        formatOptional(result.aggregateCost().bandwidthUsd()),
+                        money(result.aggregateCost().measuredSubtotalUsd()),
+                        formatOptional(result.aggregateCost().fullTotalUsd())))
+                .toList();
+        try {
+            CsvReportWriter.ExportSummary summary = CsvReportWriter.write(
+                    CsvReportWriter.OUTPUT_DIRECTORY.resolve("afaq_waei_economic_comparison.csv"),
+                    header,
+                    rows);
+            System.out.printf("[CSV PASS] Economic comparison: %s (%d scenario rows)%n",
+                    summary.outputPath(), summary.exportedRows());
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Could not write the economic comparison CSV.", exception);
+        }
     }
 
     private static void printHeader(

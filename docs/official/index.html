@@ -2226,7 +2226,7 @@
       <section class="scenario-section" aria-labelledby="implementationTestEvidenceTitle">
         <h3 class="scenario-subheading" id="implementationTestEvidenceTitle" data-i18n="implementationTestEvidenceTitle">الحالة الفعلية لهذا التحقق</h3>
         <ul class="scenario-summary">
-          <li data-i18n="implementationEvidence1">نجح تجميع 15 ملف Java باستخدام JDK 21 وملفات JAR المحلية.</li>
+          <li data-i18n="implementationEvidence1">نجح تجميع 16 ملف Java باستخدام JDK 21 وملفات JAR المحلية.</li>
           <li data-i18n="implementationEvidence2">محاولتا تشغيل عبر Java Debug لم تؤكدا بدء الجلسة خلال 120 ثانية؛ لم توجد جلسة نشطة، وظهرت CommandNotFoundException في طرفية Java Debug.</li>
           <li data-i18n="implementationEvidence3">لم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv؛ لذلك لا توجد صفوف CSV حديثة أو نتيجة تحقق PASS.</li>
           <li data-i18n="implementationEvidence4">قيم التكلفة ومجسات الشبكة أدناه نتائج مسجلة سابقًا في ملفات المشروع/الوثيقة، ولم يُعَد تشغيلها في هذه الجولة.</li>
@@ -2333,6 +2333,7 @@
             </thead>
             <tbody>
               <tr><td><code>simulation.compute.CompanyCloudSimulation</code></td><td data-i18n="softwareClassCompany">نقطة التشغيل الأساسية: تنشئ Datacenter وHosts وVMs وCloudlets، تشغل محاكاة واحدة، تجمع النتائج والتكاليف، ثم تصدر CSV.</td></tr>
+              <tr><td><code>simulation.io.CsvReportWriter</code></td><td data-i18n="softwareClassCsvWriter">كاتب CSV مشترك للتقارير الملخصة؛ يتحقق من عدد الأعمدة، يهرب الحقول، ويكتب UTF-8 بعد اكتمال البرنامج.</td></tr>
               <tr><td><code>simulation.compute.FitVmAllocationPolicy</code></td><td data-i18n="softwareClassFit">تطبيق First Fit وBest Fit وWorst Fit على Hosts المؤهلة، مع قيود CloudSim وحسم التعادل بمعرّف Host.</td></tr>
               <tr><td><code>simulation.compute.CloudletCsvExporter</code></td><td data-i18n="softwareClassCsv">تحويل سجلات Cloudlet الفعلية إلى CSV مقتبس بصورة صحيحة، وكتابة UTF-8 وقراءة الملف للتحقق من بنيته.</td></tr>
               <tr><td><code>simulation.compute.CloudletCostAllocator</code></td><td data-i18n="softwareClassAllocator">توزيع جزء تكلفة CPU المحسوبة للـVM نسبيًا على Cloudlets بحسب زمن CPU الفعلي، مع إبقاء القيم غير المتاحة دون تخمين.</td></tr>
@@ -2350,6 +2351,7 @@
             </tbody>
           </table>
         </div>
+        <p data-i18n="softwareCsvOutputs">كل نقطة تشغيل مستقلة تنشئ ملفًا خاصًا تحت results/csv: afaq_waei_cloudlet_results.csv لنتائج Cloudlet؛ afaq_waei_economic_comparison.csv لمقارنة التكلفة؛ afaq_waei_scheduling_comparison.csv لتجارب الجدولة الست؛ afaq_waei_network_probes.csv لمجسات الشبكة؛ وcloudsim_initialization_test.csv لاختبار التهيئة.</p>
         <p data-i18n="softwareNestedTypes">أنواع داخلية مهمة: SimulationConfig تتحقق من الإعدادات؛ BalancedVmAllocationPolicy تحفظ سياسة first-fit الأساسية وحد VM لكل Host؛ LifecycleCompanyDatacenter يسجل أزمنة إنشاء/تدمير VM؛ TrackingDatacenterBroker يلتقط التخصيص الفعلي. سجلات VmUsage وCostBreakdown وCloudletCsvRecord وExportSummary وPathTransfer تنقل مدخلات/نتائج موثقة، بينما Probe/Experiment records تحفظ بيانات الاختبارات داخل مشغلاتها.</p>
       </section>
 
@@ -2858,11 +2860,11 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           implementationLimitationsTitle: "حدود النمذجة الحالية",
           implementationLimitationsText: "مجسات الشبكة اختبارات منفصلة بحزم مفردة، وليست نقل بيانات Cloudlet؛ ولا تمثل ازدحامًا أو طوابير أو سعة نقل ديناميكية. تكلفة النقل الفعلية بوحدة USD/GB تبقى غير متاحة دون قياس؛ وقد يقدّر EconomicComparisonRunner رسوم السعة المحجوزة وفق فرضية تعليمية منفصلة لا تمثل المرور.",
           implementationTestTitle: "النتائج المسجلة وحالة التحقق",
-          implementationTestIntro: "نجح تجميع المصادر محليًا؛ أما تشغيل المحاكاة وإنتاج CSV في هذه الجولة فلم يتأكدا، لذا لا تُعرض نتائج جديدة على أنها ناجحة.",
+          implementationTestIntro: "أكمل تشغيل سابق 18/18 Cloudlet لكنه توقف قبل التصدير عند مطابقة التكلفة. جرى تحديث المصدر لإصلاح التوزيع وإضافة CSV مستقل لكل نقطة تشغيل؛ التحقق runtime الجديد لم يكتمل، لذلك لا نعرض ملفات أو نتائج CSV غير موجودة.",
           implementationTestEvidenceTitle: "الحالة الفعلية لهذا التحقق",
-          implementationEvidence1: "نجح تجميع 15 ملف Java باستخدام JDK 21 وملفات JAR المحلية.",
-          implementationEvidence2: "محاولتا تشغيل عبر Java Debug (بالبناء التلقائي وبمسار classpath صريح) لم تؤكدا بدء الجلسة خلال 120 ثانية؛ لم توجد جلسة نشطة، وظهرت CommandNotFoundException في طرفية Java Debug.",
-          implementationEvidence3: "لم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv؛ لذلك لا توجد صفوف CSV حديثة أو نتيجة تحقق PASS.",
+          implementationEvidence1: "نجح تجميع ملفات Java الـ16 باستخدام JDK 21، كما نجح JavaDoc الصارم واختبار كتابة CSV والتهريب.",
+          implementationEvidence2: "أظهر تشغيل المستخدم نجاح 18/18 Cloudlets ثم توقفًا قبل CSV بسبب مطابقة تكلفة VM 1. عُدّل توزيع الرصيد الحسابي المتبقي وأُضيف تشخيص رقمي؛ محاولة Java Debug بعد الإصلاح لم تؤكد بدء الجلسة خلال 120 ثانية، لذا لم يُتحقق runtime من الإصلاح بعد.",
+          implementationEvidence3: "لم تُنشأ بعد ملفات CSV لنقاط التشغيل الخمس؛ لا توجد صفوف نتائج CloudSim حديثة أو تحقق PASS.",
           implementationEvidence4: "قيم التكلفة ومجسات الشبكة أدناه نتائج مسجلة سابقًا في ملفات المشروع/الوثيقة، ولم يُعَد تشغيلها في هذه الجولة.",
           implementationCostNote: "النتائج المسجلة تاريخيًا في COST_ANALYSIS_RESULTS.txt هي تكلفة جزئية ولا تشمل bandwidth. اختير لاحقًا في EconomicComparisonRunner تقدير تعليمي للسعة المحجوزة: 0.01 USD/GB × 450 GB لكل Gbps-hour = 4.50 USD/Gbps-hour، محسوبًا على bandwidth ومدة VM. هذا ليس قياسًا لحركة المرور أو سعر مزوّد، ولم تُعَد التجربة بهذا النموذج.",
           implementationPerformanceChartCaption: "رسم للمقاييس المسجلة سابقًا؛ متوسط CPU execution وMakespan بالثواني. لم تُعَد التجربة في هذا التحقق.",
@@ -2895,6 +2897,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareClassPackageHeader: "Package / File",
           softwareClassRoleHeader: "المسؤولية الفعلية",
           softwareClassCompany: "نقطة التشغيل الأساسية: تنشئ Datacenter وHosts وVMs وCloudlets، تشغل محاكاة واحدة، تجمع النتائج والتكاليف، ثم تصدر CSV.",
+          softwareClassCsvWriter: "كاتب CSV مشترك للتقارير الملخصة؛ يتحقق من عدد الأعمدة، يهرب الحقول، ويكتب UTF-8 بعد اكتمال البرنامج.",
           softwareClassFit: "تطبيق First Fit وBest Fit وWorst Fit على Hosts المؤهلة، مع قيود CloudSim وحسم التعادل بمعرّف Host.",
           softwareClassCsv: "تحويل سجلات Cloudlet الفعلية إلى CSV مقتبس بصورة صحيحة، وكتابة UTF-8 وقراءة الملف للتحقق من بنيته.",
           softwareClassAllocator: "توزيع جزء تكلفة CPU المحسوبة للـVM نسبيًا على Cloudlets بحسب زمن CPU الفعلي، مع إبقاء القيم غير المتاحة دون تخمين.",
@@ -2909,6 +2912,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareClassTransfer: "ينفذ Dijkstra وفق تأخير الانتشار، ثم يحسب تأخير التسلسل للحزمة على الوصلات المختارة.",
           softwareClassNetworkSimulation: "يربط العقد بكيانات CloudSim، يرسل مجسات الشبكة، ويقارن زمن الوصول المقاس بالقيم المتوقعة.",
           softwareClassSmokeTest: "اختبار تهيئة مستقل وبسيط لـCloudSim 3.0.3؛ لا يشغل محاكاة الشركة أو الطوبولوجيا.",
+          softwareCsvOutputs: "كل نقطة تشغيل مستقلة تنشئ ملفًا خاصًا تحت results/csv: afaq_waei_cloudlet_results.csv لنتائج Cloudlet؛ afaq_waei_economic_comparison.csv لمقارنة التكلفة؛ afaq_waei_scheduling_comparison.csv لتجارب الجدولة الست؛ afaq_waei_network_probes.csv لمجسات الشبكة؛ وcloudsim_initialization_test.csv لاختبار التهيئة.",
           softwareNestedTypes: "أنواع داخلية مهمة: SimulationConfig تتحقق من الإعدادات؛ BalancedVmAllocationPolicy تحفظ سياسة first-fit الأساسية وحد VM لكل Host؛ LifecycleCompanyDatacenter يسجل أزمنة إنشاء/تدمير VM؛ TrackingDatacenterBroker يلتقط التخصيص الفعلي. سجلات VmUsage وCostBreakdown وCloudletCsvRecord وExportSummary وPathTransfer تنقل مدخلات/نتائج موثقة، بينما Probe/Experiment records تحفظ بيانات الاختبارات داخل مشغلاتها.",
           softwareExecutionFlowTitle: "تدفق التنفيذ والبيانات",
           softwareFlow1: "يبدأ CompanyCloudSimulation.main بالإعداد الافتراضي؛ تتحقق SimulationConfig.validate من الموارد وعلاقات PE/MIPS.",
@@ -3361,11 +3365,11 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           implementationLimitationsTitle: "Current Modeling Limits",
           implementationLimitationsText: "Network probes are isolated single-packet tests, not Cloudlet data transfers; they do not model congestion, queues, or dynamic transfer capacity. Actual USD/GB transfer cost is unavailable without a measurement; EconomicComparisonRunner may instead estimate reserved-capacity charges under a separate educational assumption, not traffic.",
           implementationTestTitle: "Recorded Results and Verification Status",
-          implementationTestIntro: "Source compilation passed locally; however, simulation startup and CSV generation were not confirmed in this verification round, so no new results are reported as successful.",
+          implementationTestIntro: "A previous run completed 18/18 Cloudlets but stopped during cost reconciliation before export. The source now fixes allocation handling and adds one CSV per entry point; fresh runtime verification is incomplete, so no nonexistent CSV or result is reported.",
           implementationTestEvidenceTitle: "Status of This Verification",
-          implementationEvidence1: "Compilation passed for 15 Java source files using JDK 21 and the local JAR dependencies.",
-          implementationEvidence2: "Two Java Debug launch attempts (automatic build and explicit classpath) did not confirm startup within 120 seconds; no active session was found, and the Java Debug terminal showed CommandNotFoundException.",
-          implementationEvidence3: "results/csv/afaq_waei_cloudlet_results.csv was not created; therefore no current CSV rows or PASS validation are available.",
+          implementationEvidence1: "All 16 Java files compile with JDK 21; strict JavaDoc and a CSV writer escaping/write test also pass.",
+          implementationEvidence2: "The user's run completed 18/18 Cloudlets, then stopped before CSV export on VM 1 cost reconciliation. Residual CPU-cost allocation and numeric diagnostics were updated; a Java Debug attempt after the fix did not confirm startup within 120 seconds, so the fix is not yet runtime-verified.",
+          implementationEvidence3: "CSV files for the five entry points have not yet been created; there are no fresh CloudSim result rows or PASS validations.",
           implementationEvidence4: "The cost and network-probe values below are previously recorded project/document results; they were not rerun in this round.",
           implementationCostNote: "The historical results in COST_ANALYSIS_RESULTS.txt are partial and exclude bandwidth. EconomicComparisonRunner was later configured with an educational reserved-capacity estimate: USD 0.01/GB × 450 GB per Gbps-hour = USD 4.50/Gbps-hour, charged against VM bandwidth and lifetime. This is not a traffic measurement or provider quote, and the experiment has not been rerun with this model.",
           implementationPerformanceChartCaption: "Chart of previously recorded average CPU execution and makespan in seconds; the experiment was not rerun in this audit.",
@@ -3398,6 +3402,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareClassPackageHeader: "Package / File",
           softwareClassRoleHeader: "Implemented responsibility",
           softwareClassCompany: "Primary entry point: creates the Datacenter, Hosts, VMs, and Cloudlets; runs one simulation; collects results and costs; then exports CSV.",
+          softwareClassCsvWriter: "Shared CSV writer for summary reports; validates column counts, escapes fields, and writes UTF-8 after each program completes.",
           softwareClassFit: "Implements First Fit, Best Fit, and Worst Fit over eligible Hosts, respecting CloudSim constraints and breaking ties by Host ID.",
           softwareClassCsv: "Converts actual Cloudlet records to correctly quoted UTF-8 CSV and reads the file back to validate its structure.",
           softwareClassAllocator: "Proportionally allocates each VM's calculated CPU cost to Cloudlets by actual CPU time, leaving unavailable values unknown.",
@@ -3412,6 +3417,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareClassTransfer: "Runs Dijkstra using propagation delay, then calculates packet serialization delay over the selected links.",
           softwareClassNetworkSimulation: "Maps nodes to CloudSim entities, sends network probes, and compares measured arrival times with expected values.",
           softwareClassSmokeTest: "Minimal standalone CloudSim 3.0.3 initialization test; it does not run the company simulation or topology.",
+          softwareCsvOutputs: "Each standalone entry point writes its own file under results/csv: afaq_waei_cloudlet_results.csv for Cloudlet results; afaq_waei_economic_comparison.csv for cost scenarios; afaq_waei_scheduling_comparison.csv for six scheduling experiments; afaq_waei_network_probes.csv for network probes; and cloudsim_initialization_test.csv for the initialization smoke test.",
           softwareNestedTypes: "Important nested types: SimulationConfig validates settings; BalancedVmAllocationPolicy preserves baseline first-fit placement and the per-Host VM limit; LifecycleCompanyDatacenter records VM create/destroy times; TrackingDatacenterBroker captures actual allocations. VmUsage, CostBreakdown, CloudletCsvRecord, ExportSummary, and PathTransfer records carry documented inputs/results; Probe/Experiment records hold runner-local test data.",
           softwareExecutionFlowTitle: "Execution and data flow",
           softwareFlow1: "CompanyCloudSimulation.main starts with the default configuration; SimulationConfig.validate checks resources and PE/MIPS relationships.",
@@ -3453,7 +3459,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareUsageTitle: "Usage examples matching the current classes",
           softwareUsageNote: "The first example runs the compute simulation once and exports CSV after completion. The second validates the network model and calculates a path for a 1-Mbit packet; it does not submit a Cloudlet or change the compute experiment.",
           softwareDocumentationStandardTitle: "Code documentation and known limits",
-          softwareDocumentationStandardText: "All 15 Java files begin with file/package/purpose/responsibility/relationship/dependency/architecture headers. JavaDoc describes important parameters, outputs, exceptions, and constraints; comments explain algorithms, units, and non-obvious decisions. CloudSim 3.0.3 remains an unmodified external library.",
+          softwareDocumentationStandardText: "All 16 Java files begin with file/package/purpose/responsibility/relationship/dependency/architecture headers. JavaDoc describes important parameters, outputs, exceptions, and constraints; comments explain algorithms, units, and non-obvious decisions. CloudSim 3.0.3 remains an unmodified external library.",
           softwareRuntimeCaveat: "This chapter explains the implementation and does not claim a new successful run. Actual export, row-level CSV validation, and scheduling runtime remain unconfirmed until fresh runtime output is saved and reviewed; see “Recorded Results and Validation Status.”",
           footerLeft: "CloudSim Simulation Project · Implementation and Validation",
           footerRight: "Academic year 2026–2027",

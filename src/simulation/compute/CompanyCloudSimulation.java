@@ -635,9 +635,26 @@ public final class CompanyCloudSimulation {
                     .filter(cpuTime -> Double.isFinite(cpuTime) && cpuTime >= 0.0)
                     .sum();
             if (totalCpuTime > 0.0) {
+                long allocatedCloudletCount = returnedCloudlets.stream()
+                        .filter(cloudlet -> cloudlet.getVmId() == vm.getId())
+                        .map(cloudlet -> cloudletCpuCosts.get(cloudlet.getCloudletId()))
+                        .filter(cost -> cost != null && cost.isPresent())
+                        .count();
+                long measuredCloudletCount = returnedCloudlets.stream()
+                        .filter(cloudlet -> cloudlet.getVmId() == vm.getId())
+                        .filter(cloudlet -> Double.isFinite(cloudlet.getActualCPUTime())
+                                && cloudlet.getActualCPUTime() >= 0.0)
+                        .count();
+                require(allocatedCloudletCount == measuredCloudletCount,
+                        "Cloudlet CPU cost allocation is incomplete for VM " + vm.getId()
+                                + ": expected " + measuredCloudletCount
+                                + " measured Cloudlets but found " + allocatedCloudletCount + ".");
                 require(Math.abs(allocatedCost - vmCpuCost)
                                 <= Math.max(1.0e-12, Math.abs(vmCpuCost) * 1.0e-9),
-                        "Cloudlet CPU costs do not reconcile to VM " + vm.getId() + " CPU cost.");
+                        String.format(Locale.US,
+                                "Cloudlet CPU costs do not reconcile to VM %d: allocated $%.15g, "
+                                        + "VM CPU cost $%.15g, total Cloudlet CPU time %.9f s.",
+                                vm.getId(), allocatedCost, vmCpuCost, totalCpuTime));
             }
         }
     }
