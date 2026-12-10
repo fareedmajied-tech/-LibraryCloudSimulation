@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="title description">
+  <title id="title">Previously recorded CloudSim performance comparison</title>
+  <desc id="description">Historical average CPU execution time and makespan for Economy, Balanced, and Performance VM profiles. The values were not rerun during the current audit.</desc>
+  <rect width="960" height="500" rx="18" fill="#ffffff"/>
+  <text x="480" y="42" text-anchor="middle" fill="#17243a" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">Recorded Performance Results</text>
+  <text x="480" y="70" text-anchor="middle" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="15">Historical values • seconds • not rerun in this audit</text>
+
+  <g stroke="#dce4ec" stroke-width="1">
+    <line x1="120" y1="110" x2="880" y2="110"/>
+    <line x1="120" y1="166" x2="880" y2="166"/>
+    <line x1="120" y1="222" x2="880" y2="222"/>
+    <line x1="120" y1="278" x2="880" y2="278"/>
+    <line x1="120" y1="334" x2="880" y2="334"/>
+    <line x1="120" y1="390" x2="880" y2="390"/>
+  </g>
+  <g fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="end">
+    <text x="108" y="395">0</text>
+    <text x="108" y="339">5</text>
+    <text x="108" y="283">10</text>
+    <text x="108" y="227">15</text>
+    <text x="108" y="171">20</text>
+    <text x="108" y="115">25</text>
+  </g>
+  <line x1="120" y1="110" x2="120" y2="390" stroke="#64748b" stroke-width="2"/>
+  <line x1="120" y1="390" x2="880" y2="390" stroke="#64748b" stroke-width="2"/>
+  <text x="43" y="250" transform="rotate(-90 43 250)" text-anchor="middle" fill="#39485e" font-family="Segoe UI, Arial, sans-serif" font-size="14">Seconds</text>
+
+  <g fill="#167e78">
+    <rect x="197" y="222" width="54" height="168" rx="5"/>
+    <rect x="447" y="285.47" width="54" height="104.53" rx="5"/>
+    <rect x="697" y="285.47" width="54" height="104.53" rx="5"/>
+  </g>
+  <g fill="#c99d57">
+    <rect x="257" y="110" width="54" height="280" rx="5"/>
+    <rect x="507" y="210.8" width="54" height="179.2" rx="5"/>
+    <rect x="757" y="210.8" width="54" height="179.2" rx="5"/>
+  </g>
+  <g fill="#17243a" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+    <text x="224" y="214">15.000</text>
+    <text x="284" y="102">25.000</text>
+    <text x="474" y="277">9.333</text>
+    <text x="534" y="203">16.000</text>
+    <text x="724" y="277">9.333</text>
+    <text x="784" y="203">16.000</text>
+  </g>
+  <g fill="#39485e" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+    <text x="254" y="420">Economy</text>
+    <text x="504" y="420">Balanced</text>
+    <text x="754" y="420">Performance</text>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="14">
+    <rect x="300" y="452" width="14" height="14" rx="3" fill="#167e78"/>
+    <text x="322" y="464" fill="#39485e">Average CPU execution</text>
+    <rect x="570" y="452" width="14" height="14" rx="3" fill="#c99d57"/>
+    <text x="592" y="464" fill="#39485e">Makespan</text>
+  </g>
+</svg>

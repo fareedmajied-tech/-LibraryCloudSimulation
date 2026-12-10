@@ -24,6 +24,10 @@ public record PricingConfiguration(
         double storageUsdPerGibibyteHour,
         BandwidthPricing bandwidthPricing) {
 
+    /** Decimal GB transferred by one Gbps sustained for one hour. */
+    public static final double DECIMAL_GIGABYTES_PER_GIGABPS_HOUR = 450.0;
+    private static final double EDUCATIONAL_TRANSFER_USD_PER_GIGABYTE = 0.01;
+
     /**
      * Validates all price rates and requires an explicit bandwidth model.
      *
@@ -43,7 +47,7 @@ public record PricingConfiguration(
     }
 
     /**
-     * Returns the academic example rates used by the comparison runners.
+     * Returns the academic example rates for measured data-transfer pricing.
      *
      * <p>Rates are USD 0.00005/vCPU-second, 0.002/GiB-hour RAM,
      * 0.0001/GiB-hour storage, and 0.01/decimal-GB transferred.</p>
@@ -55,7 +59,27 @@ public record PricingConfiguration(
                 0.00005,
                 0.002,
                 0.0001,
-                new DataTransferPricing(0.01));
+                new DataTransferPricing(EDUCATIONAL_TRANSFER_USD_PER_GIGABYTE));
+    }
+
+    /**
+     * Returns an educational reserved-capacity pricing profile for VM comparisons.
+     *
+     * <p>The reserved-bandwidth rate is derived from the existing transfer example:
+     * USD 0.01/decimal-GB × 450 GB per Gbps-hour = USD 4.50/Gbps-hour. This assumes
+     * the reserved link is fully utilized for the billed hour; it is a transparent
+     * academic assumption, not a measured traffic price or provider quotation.</p>
+     *
+     * @return immutable CPU, RAM, storage, and reserved-bandwidth prices
+     */
+    public static PricingConfiguration educationalReservedBandwidthDefaults() {
+        double reservedBandwidthRate = EDUCATIONAL_TRANSFER_USD_PER_GIGABYTE
+                * DECIMAL_GIGABYTES_PER_GIGABPS_HOUR;
+        return new PricingConfiguration(
+                0.00005,
+                0.002,
+                0.0001,
+                new ReservedBandwidthPricing(reservedBandwidthRate));
     }
 
     private static void requirePrice(double price, String component) {

@@ -37,8 +37,8 @@ import org.cloudbus.cloudsim.core.SimEvent;
 /**
  * Runs three controlled cost experiments while holding Hosts, workload, mappings, and schedulers constant.
  *
- * <p>Only the VM resource profile changes. The prices are hypothetical academic assumptions.
- * Data-transfer cost and full total remain unavailable unless actual transferred bytes are measured.</p>
+ * <p>Only the VM resource profile changes. The selected bandwidth model prices reserved capacity
+ * using an explicitly derived educational rate; it does not claim to measure transferred bytes.</p>
  */
 public final class EconomicComparisonRunner {
 
@@ -63,7 +63,7 @@ public final class EconomicComparisonRunner {
         CompanyCloudSimulation.SimulationConfig physicalConfig =
                 CompanyCloudSimulation.SimulationConfig.defaults();
         physicalConfig.validate();
-        PricingConfiguration pricing = PricingConfiguration.educationalDefaults();
+        PricingConfiguration pricing = PricingConfiguration.educationalReservedBandwidthDefaults();
         List<VmScenario> scenarios = List.of(
                 new VmScenario("Economy", new VmProfile("Economy", 1, 2_000.0, 2, 50, 500)),
                 new VmScenario("Balanced", new VmProfile("Balanced", 2, 2_500.0, 4, 100, 1_000)),
@@ -140,10 +140,17 @@ public final class EconomicComparisonRunner {
                     transfer.usdPerGigabyteTransferred());
         } else if (pricing.bandwidthPricing()
                 instanceof PricingConfiguration.ReservedBandwidthPricing reserved) {
-            System.out.printf("Reserved bandwidth: $%.6f / Gbps-hour%n", reserved.usdPerGbpsHour());
+            double transferRate = reserved.usdPerGbpsHour()
+                    / PricingConfiguration.DECIMAL_GIGABYTES_PER_GIGABPS_HOUR;
+            System.out.printf("Reserved bandwidth: $%.6f / Gbps-hour, derived from $%.6f / decimal GB "
+                            + "x %.0f GB per Gbps-hour at full utilization.%n",
+                    reserved.usdPerGbpsHour(),
+                    transferRate,
+                    PricingConfiguration.DECIMAL_GIGABYTES_PER_GIGABPS_HOUR);
         }
         System.out.println("RAM/storage: CloudSim MiB -> GiB using 1,024 MiB/GiB.");
         System.out.println("Network transfer GB, if measured: decimal GB using 1,000,000,000 bytes/GB.");
+        System.out.println("Reserved-capacity charges price provisioned Mbps for VM lifetime; they are not measured traffic.");
         System.out.println();
     }
 
@@ -161,8 +168,9 @@ public final class EconomicComparisonRunner {
         VmCostCalculator calculator = new VmCostCalculator();
         VmCostCalculator.VmUsage oneHourUsage =
                 new VmCostCalculator.VmUsage(1, 2_048, 51_200, 500, 3_600.0);
+        PricingConfiguration transferPricing = PricingConfiguration.educationalDefaults();
         VmCostCalculator.CostBreakdown measured = calculator.calculate(
-                oneHourUsage, pricing, OptionalDouble.empty());
+                oneHourUsage, transferPricing, OptionalDouble.empty());
         assertNear("Known CPU cost", 0.18, measured.cpuUsd());
         assertNear("Known memory cost", 0.004, measured.memoryUsd());
         assertNear("Known storage cost", 0.005, measured.storageUsd());
@@ -171,9 +179,18 @@ public final class EconomicComparisonRunner {
                 "Unmeasured data transfer must not become a zero-valued full cost.");
 
         VmCostCalculator.CostBreakdown transferExample = calculator.calculate(
-                oneHourUsage, pricing, OptionalDouble.of(2.0));
+                oneHourUsage, transferPricing, OptionalDouble.of(2.0));
         assertNear("Known data-transfer cost", 0.02, transferExample.bandwidthUsd().orElseThrow());
         assertNear("Known full cost", 0.209, transferExample.totalUsd().orElseThrow());
+        VmCostCalculator.CostBreakdown reservedExample = calculator.calculate(
+                oneHourUsage, pricing, OptionalDouble.empty());
+        PricingConfiguration.ReservedBandwidthPricing reservedPricing =
+                (PricingConfiguration.ReservedBandwidthPricing) pricing.bandwidthPricing();
+        assertNear("Derived reserved-bandwidth rate", 4.50, reservedPricing.usdPerGbpsHour());
+        assertNear("Known reserved-bandwidth cost", 2.25, reservedExample.bandwidthUsd().orElseThrow());
+        assertNear("Known reserved-capacity total", 2.439, reservedExample.totalUsd().orElseThrow());
+        assertNear("Decimal GB per Gbps-hour", 450.0,
+                PricingConfiguration.DECIMAL_GIGABYTES_PER_GIGABPS_HOUR);
         assertNear("MiB to GiB conversion", 50.0,
                 oneHourUsage.storageMegabytes() / VmCostCalculator.MEBIBYTES_PER_GIBIBYTE);
         assertNear("Seconds to hours conversion", 1.0, oneHourUsage.runtimeSeconds() / 3_600.0);
@@ -181,8 +198,8 @@ public final class EconomicComparisonRunner {
                 oneHourUsage.vcpuCount() * oneHourUsage.runtimeSeconds());
         assertNear("Mbps-duration to decimal-GB conversion", 3.6,
                 VmCostCalculator.convertMbpsDurationToGigabytes(8.0, 3_600.0));
-        System.out.println("[PASS] Formula and unit-conversion examples: CPU, RAM, storage, transfer, "
-                + "MiB/GiB, seconds/hours, vCPU-seconds, Mbps/GB.");
+        System.out.println("[PASS] Formula and unit-conversion examples: CPU, RAM, storage, measured transfer, "
+                + "reserved bandwidth, MiB/GiB, seconds/hours, vCPU-seconds, Mbps/GB.");
         System.out.println("[PASS] Formula test values are illustrative only; they are not experiment results.");
     }
 
@@ -541,7 +558,7 @@ public final class EconomicComparisonRunner {
      * @param vmCosts per-created-VM cost records
      * @param requestedVmCount requested VM count
      * @param createdVmCount actual created VM count
-     * @return component subtotal and optional transfer-inclusive total
+     * @return component subtotal and optional total including the selected bandwidth model
      */
     private static AggregateCost aggregateCosts(
             List<VmCostRecord> vmCosts,
@@ -612,6 +629,20 @@ public final class EconomicComparisonRunner {
                 result.scenario().name() + " component subtotal reconciliation",
                 aggregate.cpuUsd() + aggregate.memoryUsd() + aggregate.storageUsd(),
                 aggregate.measuredSubtotalUsd());
+        if (aggregate.bandwidthUsd().isPresent()) {
+            double vmBandwidthCost = result.vmCosts().stream()
+                    .map(VmCostRecord::breakdown)
+                    .filter(java.util.Objects::nonNull)
+                    .mapToDouble(cost -> cost.bandwidthUsd().orElseThrow())
+                    .sum();
+            assertNear(result.scenario().name() + " VM bandwidth reconciliation",
+                    vmBandwidthCost, aggregate.bandwidthUsd().getAsDouble());
+        }
+        if (aggregate.fullTotalUsd().isPresent()) {
+            assertNear(result.scenario().name() + " full total reconciliation",
+                    aggregate.measuredSubtotalUsd() + aggregate.bandwidthUsd().orElseThrow(),
+                    aggregate.fullTotalUsd().getAsDouble());
+        }
 
         for (VmCostRecord vm : result.vmCosts()) {
             if (vm.breakdown() == null) {
@@ -620,6 +651,11 @@ public final class EconomicComparisonRunner {
             assertNear(vm.vmId() + " VM subtotal reconciliation",
                     vm.breakdown().cpuUsd() + vm.breakdown().memoryUsd() + vm.breakdown().storageUsd(),
                     vm.breakdown().measuredSubtotalUsd());
+            if (vm.breakdown().bandwidthUsd().isPresent()) {
+                assertNear(vm.vmId() + " VM total reconciliation",
+                        vm.breakdown().measuredSubtotalUsd() + vm.breakdown().bandwidthUsd().orElseThrow(),
+                        vm.breakdown().totalUsd().orElseThrow());
+            }
         }
         double allocatedCloudletCpuCost = allocateCpuCost(result).stream()
                 .mapToDouble(allocation -> allocation.cpuUsd().orElse(0.0))
@@ -713,7 +749,7 @@ public final class EconomicComparisonRunner {
 
         System.out.println("COST BREAKDOWN PER CREATED VM");
         System.out.println("VM | Host | vCPU | RAM MiB | Storage MiB | BW Mbps | Runtime s | "
-                + "CPU USD | RAM USD | Storage USD | Transfer USD | Full total USD");
+                + "CPU USD | RAM USD | Storage USD | Bandwidth USD | Modeled total USD");
         for (VmCostRecord vm : result.vmCosts().stream()
                 .sorted(java.util.Comparator.comparingInt(VmCostRecord::vmId))
                 .toList()) {
@@ -721,7 +757,7 @@ public final class EconomicComparisonRunner {
             String cpu = vm.breakdown() == null ? "N/A" : money(vm.breakdown().cpuUsd());
             String memory = vm.breakdown() == null ? "N/A" : money(vm.breakdown().memoryUsd());
             String storage = vm.breakdown() == null ? "N/A" : money(vm.breakdown().storageUsd());
-            String transfer = vm.breakdown() == null
+            String bandwidth = vm.breakdown() == null
                     ? "N/A"
                     : formatOptional(vm.breakdown().bandwidthUsd());
             String total = vm.breakdown() == null
@@ -739,7 +775,7 @@ public final class EconomicComparisonRunner {
                     cpu,
                     memory,
                     storage,
-                    transfer,
+                    bandwidth,
                     total);
         }
         System.out.println("VM runtime is measured from CloudSim VM allocation to its VM-destroy event.");
@@ -747,13 +783,13 @@ public final class EconomicComparisonRunner {
                 money(result.aggregateCost().cpuUsd()),
                 money(result.aggregateCost().memoryUsd()),
                 money(result.aggregateCost().storageUsd()));
-        System.out.printf("Measured subtotal excluding transfer: %s%n",
+        System.out.printf("CPU + RAM + storage subtotal (bandwidth excluded): %s%n",
                 money(result.aggregateCost().measuredSubtotalUsd()));
-        System.out.printf("Bandwidth cost: %s%n", formatOptional(result.aggregateCost().bandwidthUsd()));
+        System.out.printf("Selected bandwidth-model cost: %s%n",
+                formatOptional(result.aggregateCost().bandwidthUsd()));
         System.out.printf("Total cost including all components: %s%n",
                 formatOptional(result.aggregateCost().fullTotalUsd()));
-        System.out.println("Total is N/A while actual transferred data is unmeasured; the subtotal is not "
-                + "a complete infrastructure total.");
+        System.out.println("The selected modeled total includes reserved bandwidth capacity, not measured transfer.");
 
         System.out.println("CLOUDLET CPU COST ALLOCATION");
         System.out.println("ID | VM | Status | CPU execution s | Allocated CPU USD | RAM/Storage/BW allocation");
@@ -779,15 +815,23 @@ public final class EconomicComparisonRunner {
         System.out.printf("Cloudlet CPU allocations: %s of VM CPU cost %s; RAM/storage remain at VM level "
                         + "because CloudSim does not model Cloudlet-specific allocations.%n",
                 money(cloudletCpuCost), money(vmCpuCost));
-        System.out.println("Bandwidth is N/A at Cloudlet and experiment levels; no packet/data-transfer "
-                + "measurements exist for this workload.");
+        System.out.println("The reserved-bandwidth charge stays at VM/experiment level; no measured traffic "
+                + "is allocated to individual Cloudlets.");
 
         if (result.completedCloudlets() > 0) {
-            System.out.printf("Partial cost per completed Cloudlet (excluding transfer): %s%n",
+            System.out.printf("CPU + RAM + storage cost per completed Cloudlet (bandwidth excluded): %s%n",
                     money(result.aggregateCost().measuredSubtotalUsd() / result.completedCloudlets()));
             System.out.printf("Partial cost efficiency (completed Cloudlets / subtotal): %.6f "
                             + "Cloudlets/USD-subtotal%n",
                     result.completedCloudlets() / result.aggregateCost().measuredSubtotalUsd());
+            if (result.aggregateCost().fullTotalUsd().isPresent()) {
+                double fullTotal = result.aggregateCost().fullTotalUsd().getAsDouble();
+                System.out.printf("Modeled total per completed Cloudlet (reserved bandwidth): %s%n",
+                        money(fullTotal / result.completedCloudlets()));
+                System.out.printf("Modeled cost efficiency (completed Cloudlets / total): %.6f "
+                                + "Cloudlets/USD-total%n",
+                        result.completedCloudlets() / fullTotal);
+            }
         } else {
             System.out.println("Cost per completed Cloudlet: N/A (no successful Cloudlets).");
             System.out.println("Cost efficiency: N/A (no successful Cloudlets).");
@@ -822,43 +866,36 @@ public final class EconomicComparisonRunner {
         System.out.println();
         System.out.println("==================================================");
         System.out.println("SCENARIO COMPARISON");
-        System.out.println("Scenario | VMs | Cloudlets done/failed | Partial subtotal USD | "
-                + "USD/completed (partial) | Efficiency (partial) | Avg exec s | Avg wait s | Makespan s");
+        System.out.println("Scenario | VMs | Cloudlets done/failed | Measured subtotal USD | "
+                + "Reserved BW USD | Modeled total USD | Avg exec s | Avg wait s | Makespan s");
         for (ScenarioResult result : results) {
-            String perCloudlet = result.completedCloudlets() == 0
-                    ? "N/A"
-                    : money(result.aggregateCost().measuredSubtotalUsd() / result.completedCloudlets());
-            String efficiency = result.completedCloudlets() == 0
-                    ? "N/A"
-                    : String.format(Locale.US, "%.6f",
-                            result.completedCloudlets() / result.aggregateCost().measuredSubtotalUsd());
-            System.out.printf("%-11s | %3d | %3d/%-6d | %20s | %22s | %19s | %10s | %10s | %10s%n",
+            System.out.printf("%-11s | %3d | %3d/%-6d | %20s | %14s | %17s | %10s | %10s | %10s%n",
                     result.scenario().name(),
                     result.createdVms(),
                     result.completedCloudlets(),
                     result.failedCloudlets(),
                     money(result.aggregateCost().measuredSubtotalUsd()),
-                    perCloudlet,
-                    efficiency,
+                    formatOptional(result.aggregateCost().bandwidthUsd()),
+                    formatOptional(result.aggregateCost().fullTotalUsd()),
                     formatOptional(result.metrics().averageExecutionSeconds()),
                     formatOptional(result.metrics().averageWaitingSeconds()),
                     formatOptional(result.metrics().makespanSeconds()));
         }
-        System.out.println("Full total cost and full cost efficiency: N/A because data-transfer cost is "
-                + "not measured.");
+        System.out.println("Modeled total includes a reserved-capacity charge under the selected educational rate.");
 
         List<ScenarioResult> completeRuns = results.stream()
                 .filter(result -> result.createdVms() == result.requestedVms()
                         && result.completedCloudlets() == result.submittedCloudlets()
                         && result.failedCloudlets() == 0
-                        && result.aggregateCost().vmRuntimeCoverage() == result.requestedVms())
+                        && result.aggregateCost().vmRuntimeCoverage() == result.requestedVms()
+                        && result.aggregateCost().fullTotalUsd().isPresent())
                 .toList();
         if (!completeRuns.isEmpty()) {
-            printWinner("Lowest measured subtotal (CPU + RAM + storage; transfer excluded)",
-                    completeRuns, result -> result.aggregateCost().measuredSubtotalUsd(), false);
-            printWinner("Lowest cost per completed Cloudlet (partial; transfer excluded)",
+            printWinner("Lowest modeled total (CPU + RAM + storage + reserved bandwidth)",
+                    completeRuns, result -> result.aggregateCost().fullTotalUsd().orElseThrow(), false);
+            printWinner("Lowest modeled cost per completed Cloudlet",
                     completeRuns,
-                    result -> result.aggregateCost().measuredSubtotalUsd() / result.completedCloudlets(),
+                    result -> result.aggregateCost().fullTotalUsd().orElseThrow() / result.completedCloudlets(),
                     false);
             printWinner("Best performance by makespan",
                     completeRuns,
@@ -867,8 +904,8 @@ public final class EconomicComparisonRunner {
         } else {
             System.out.println("No fully successful scenario is eligible for comparative cost/performance ranking.");
         }
-        System.out.println("Best cost-performance balance / universal recommendation: N/A. No performance "
-                + "target was specified, and the complete cost omits unmeasured transfer.");
+        System.out.println("No universal cost-performance recommendation is selected because no performance "
+                + "target was specified. The bandwidth component is a reserved-capacity estimate, not traffic.");
         System.out.println("==================================================");
     }
 
@@ -897,8 +934,11 @@ public final class EconomicComparisonRunner {
         System.out.println("- Makespan is the latest successful finish time minus the earliest successful submission time.");
         System.out.println("- Cloudlet file/output sizes are configured workload metadata, not measured network transfers.");
         System.out.println("- Existing network probes model isolated packets only and are not linked to these Cloudlets.");
-        System.out.println("- Therefore bandwidth cost is N/A, never zero; full total cost and final economic choice "
-                + "remain incomplete.");
+        System.out.println("- Reserved bandwidth is priced from provisioned Mbps and VM lifetime; it does not measure "
+                + "transferred bytes or network contention.");
+        System.out.println("- Data-transfer pricing remains N/A unless actual decimal-GB traffic is measured.");
+        System.out.println("- Any total using the derived reserved-bandwidth rate is an educational estimate, not a "
+                + "provider quotation.");
         System.out.println("- CPU reservation cost can be allocated to Cloudlets by actual CPU time. "
                 + "RAM/storage are reported at VM/experiment level because per-Cloudlet shares are not modeled.");
         System.out.println("- Transfer formula unit test does not estimate scenario traffic and is not included in costs.");

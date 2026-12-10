@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="title description">
+  <title id="title">Previously recorded measured cost subtotals</title>
+  <desc id="description">Historical cost subtotals for Economy, Balanced, and Performance VM profiles. Costs include CPU, RAM, and storage, and exclude data transfer.</desc>
+  <rect width="960" height="500" rx="18" fill="#ffffff"/>
+  <text x="480" y="42" text-anchor="middle" fill="#17243a" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">Recorded Cost Subtotals</text>
+  <text x="480" y="70" text-anchor="middle" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="15">USD • CPU + RAM + storage • data transfer excluded</text>
+
+  <g stroke="#dce4ec" stroke-width="1">
+    <line x1="135" y1="110" x2="880" y2="110"/>
+    <line x1="135" y1="166" x2="880" y2="166"/>
+    <line x1="135" y1="222" x2="880" y2="222"/>
+    <line x1="135" y1="278" x2="880" y2="278"/>
+    <line x1="135" y1="334" x2="880" y2="334"/>
+    <line x1="135" y1="390" x2="880" y2="390"/>
+  </g>
+  <g fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="end">
+    <text x="123" y="395">$0.00</text>
+    <text x="123" y="339">$0.01</text>
+    <text x="123" y="283">$0.02</text>
+    <text x="123" y="227">$0.03</text>
+    <text x="123" y="171">$0.04</text>
+  </g>
+  <line x1="135" y1="110" x2="135" y2="390" stroke="#64748b" stroke-width="2"/>
+  <line x1="135" y1="390" x2="880" y2="390" stroke="#64748b" stroke-width="2"/>
+  <text x="45" y="250" transform="rotate(-90 45 250)" text-anchor="middle" fill="#39485e" font-family="Segoe UI, Arial, sans-serif" font-size="14">Measured subtotal (USD)</text>
+
+  <g fill="#167e78">
+    <rect x="225" y="301.45" width="112" height="88.55" rx="7"/>
+    <rect x="450" y="276.40" width="112" height="113.60" rx="7"/>
+    <rect x="675" y="162.80" width="112" height="227.20" rx="7"/>
+  </g>
+  <g fill="#17243a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="650" text-anchor="middle">
+    <text x="281" y="289">$0.015813</text>
+    <text x="506" y="264">$0.020286</text>
+    <text x="731" y="151">$0.040572</text>
+  </g>
+  <g fill="#39485e" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+    <text x="281" y="420">Economy</text>
+    <text x="506" y="420">Balanced</text>
+    <text x="731" y="420">Performance</text>
+  </g>
+  <text x="480" y="466" text-anchor="middle" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="13">Historical values • original run date unavailable • not rerun in this audit</text>
+</svg>

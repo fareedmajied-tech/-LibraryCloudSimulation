@@ -6,7 +6,7 @@
  * Responsibilities: Converts CloudSim durations/capacities into pricing units and reports unavailable totals honestly.
  * Related components: PricingConfiguration, EconomicComparisonRunner, CompanyCloudSimulation, and
  * CloudletCostAllocator.
- * Important dependencies: Java OptionalDouble represents unmeasured transfer cost.
+ * Important dependencies: Java OptionalDouble represents a bandwidth charge that may be unavailable.
  * Architecture: Compute cost-model layer; all rates are educational scenario assumptions.
  */
 package simulation.compute;
@@ -19,8 +19,8 @@ import java.util.OptionalDouble;
  * <p>CPU = vCPUs × runtimeSeconds × CPUPrice. RAM and storage use
  * {@code MiB / 1024 × runtimeSeconds / 3600 × pricePerGiBHour}. For example, one vCPU,
  * 2 GiB RAM, 50 GiB storage, and one hour at the default rates yield USD 0.180 + 0.004
- * + 0.005 = USD 0.189 before transfer. Transfer is only charged when an actual decimal-GB
- * measurement is supplied; missing transfer is not treated as zero.</p>
+ * + 0.005 = USD 0.189 before bandwidth. Data transfer is only charged when an actual decimal-GB
+ * measurement is supplied; reserved-capacity pricing instead uses provisioned Mbps and runtime.</p>
  */
 public final class VmCostCalculator {
 
@@ -41,7 +41,7 @@ public final class VmCostCalculator {
      * @param usage reserved VM resources and observed runtime
      * @param pricing unit prices and bandwidth model
      * @param actualDataTransferredGigabytes optional measured decimal-GB transfer volume
-     * @return component costs; total is empty when transfer pricing is selected but transfer is unmeasured
+     * @return component costs; total is empty when data-transfer pricing is selected but transfer is unmeasured
      * @throws IllegalArgumentException if an input is missing or a measured volume is invalid
      * @throws IllegalStateException if an unsupported bandwidth model is supplied
      */
@@ -76,6 +76,7 @@ public final class VmCostCalculator {
                             * dataTransferPricing.usdPerGigabyteTransferred())
                     : OptionalDouble.empty();
         } else if (bandwidthPricing instanceof PricingConfiguration.ReservedBandwidthPricing reservedPricing) {
+            // Reserved-capacity cost = (Mbps / 1,000) × (runtime seconds / 3,600) × USD per Gbps-hour.
             double reservedGigabitsPerSecond = usage.bandwidthMegabitsPerSecond() / 1_000.0;
             bandwidthCost = OptionalDouble.of(
                     reservedGigabitsPerSecond * runtimeHours * reservedPricing.usdPerGbpsHour());
@@ -188,9 +189,9 @@ public final class VmCostCalculator {
         }
 
         /**
-         * Returns a full total only when the bandwidth component is known.
+         * Returns a full total only when the configured bandwidth component is available.
          *
-         * @return total in USD, or empty when transfer is unmeasured
+         * @return total in USD, or empty when the selected bandwidth charge is unavailable
          */
         public OptionalDouble totalUsd() {
             return bandwidthUsd.isPresent()

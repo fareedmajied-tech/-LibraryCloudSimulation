@@ -84,3 +84,13 @@ cost, and full cost efficiency remain unavailable.
 
 Requirement 4 placement/scheduling source is present, but its separate runtime
 suite remains unverified. Network topology and NetworkTest01 were not changed.
+
+Post-run pricing-model note
+---------------------------
+After these historical results were recorded, EconomicComparisonRunner was
+configured to use an educational reserved-capacity estimate: the existing
+$0.01/decimal-GB example rate multiplied by 450 decimal GB per Gbps-hour gives
+$4.50/Gbps-hour. The estimate charges provisioned VM bandwidth for its recorded
+lifetime and assumes full utilization for this conversion. It is not measured
+traffic or a provider quotation. The historical subtotals above have not been
+recomputed with this model, and no new scenario totals are claimed here.

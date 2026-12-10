@@ -2,7 +2,7 @@
 
 مشروع Java أكاديمي يستخدم **CloudSim 3.0.3** لمحاكاة موارد شركة أفاق وعي، ومقارنة سياسات وضع الآلات الافتراضية وجدولة المهام، وتقدير التكاليف التعليمية، وفحص طوبولوجيا شبكة منفصلة.
 
-> **حالة التحقق الحالية:** تجميع ملفات Java الـ15 باستخدام JDK 21 وملفات JAR المحلية نجح. محاولة تشغيل المحاكاة لم تؤكد بدء جلسة خلال 120 ثانية؛ لا توجد جلسة نشطة عند الفحص، وملف CSV غير موجود. النتائج الاقتصادية في [`COST_ANALYSIS_RESULTS.txt`](COST_ANALYSIS_RESULTS.txt) نتائج مسجلة سابقًا وليست إعادة تشغيل حديثة. التفاصيل في [`docs/VALIDATION.md`](docs/VALIDATION.md).
+> **حالة التحقق الحالية:** تجميع ملفات Java الـ15 باستخدام JDK 21 وملفات JAR المحلية نجح سابقًا. محاولتا تشغيل المحاكاة لم تؤكدا بدء جلسة خلال 120 ثانية؛ لا توجد جلسة نشطة عند الفحص، وملف CSV غير موجود. النتائج الاقتصادية في [`COST_ANALYSIS_RESULTS.txt`](COST_ANALYSIS_RESULTS.txt) نتائج مسجلة سابقًا وليست إعادة تشغيل حديثة. التفاصيل في [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 ## المحتويات
 
@@ -140,9 +140,11 @@ java -cp "bin;$cloudsimJar;$commonsMathJar" simulation.compute.CompanyCloudSimul
 
 ## منهجية التكلفة
 
-أسعار `PricingConfiguration.educationalDefaults()` افتراضات تعليمية وليست أسعار مزوّد سحابي. يحسب `VmCostCalculator` مكونات CPU وRAM والتخزين، ويترك تكلفة نقل البيانات غير متاحة عند غياب قياس فعلي.
+أسعار `PricingConfiguration` افتراضات تعليمية وليست أسعار مزوّد سحابي. يستخدم `CompanyCloudSimulation` نموذج نقل البيانات الفعلي، ولذلك تبقى تكلفة bandwidth غير متاحة عند غياب قياس GB فعلي. أما `EconomicComparisonRunner` فيستخدم نموذجًا تعليميًا بديلًا للسعة المحجوزة: `0.01 USD/GB × 450 GB لكل Gbps-hour = 4.50 USD/Gbps-hour`، ويفوتر عرض النطاق المحجوز طوال عمر VM. هذا تقدير افتراضي لا يقيس حركة المرور ولا يمثل سعر مزوّد؛ يجب عدم خلطه مع النتائج التاريخية الجزئية أدناه.
 
-في تصدير Cloudlet، تُوزع **تكلفة CPU المحجوزة للـVM فقط** على Cloudlets التابعة لها بنسبة `Cloudlet.getActualCPUTime()`. لا تُكرر تكاليف RAM أو التخزين على كل Cloudlet؛ تبقى على مستوى VM أو التجربة. لا تُستخدم أحجام ملفات Cloudlet كبديل عن قياس نقل الشبكة. التفاصيل الرقمية المسجلة موجودة في [`COST_ANALYSIS_RESULTS.txt`](COST_ANALYSIS_RESULTS.txt).
+تُحسب التكلفة المحجوزة هكذا: `(VM bandwidth Mbps / 1000) × (عمر VM بالثواني / 3600) × سعر Gbps-hour`. لا تُكرر رسوم RAM أو التخزين أو bandwidth كاملة على كل Cloudlet.
+
+في تصدير Cloudlet، تُوزع **تكلفة CPU المحجوزة للـVM فقط** على Cloudlets التابعة لها بنسبة `Cloudlet.getActualCPUTime()`. لا تُستخدم أحجام ملفات Cloudlet كبديل عن قياس نقل الشبكة. التفاصيل الرقمية المسجلة موجودة في [`COST_ANALYSIS_RESULTS.txt`](COST_ANALYSIS_RESULTS.txt)، وهي نتائج تاريخية لا تتضمن نموذج السعة المحجوزة الجديد ولم تُعَد تجربتها بعد.
 
 ## تصدير نتائج Cloudlet
 
@@ -168,7 +170,9 @@ CloudletId,VMId,HostId,StartTime,FinishTime,ExecutionTime,Cost,Status
 
 ## التقرير الأكاديمي
 
-النسخة المعتمدة للعمل والتحديث هي [`docs/official/index.html`](docs/official/index.html)، وأصولها المحلية في `docs/official/image/`. تتضمن رسومات SVG قابلة للتحرير لطوبولوجيا الشبكة وتدفق محاكاة الحوسبة، إضافة إلى مصدر Mermaid لمخطط الفرق. بقي ملف المصدر الأصلي على Desktop دون تعديل؛ ولم يُنشأ PDF لأن المستخدم سيتولى تصديره من HTML.
+النسخة المعتمدة للعمل والتحديث هي [`docs/official/index.html`](docs/official/index.html)، وأصولها المحلية في `docs/official/image/`. تتضمن رسومات SVG لطوبولوجيا الشبكة وتدفق محاكاة الحوسبة ورسوم مقارنة تاريخية للتكلفة والأداء، إضافة إلى مصدر Mermaid لمخطط الفرق. قيم الرسوم مقارنة تاريخية وليست تشغيلًا جديدًا. ملف PDF الرسمي لم يُنشأ بعد.
+
+راجع [`docs/REQUIREMENTS_AUDIT.md`](docs/REQUIREMENTS_AUDIT.md) لمطابقة بنود المقرر وحالة كل بند، و[`docs/VALIDATION.md`](docs/VALIDATION.md) لأدلة التحقق والقيود.
 
 ## التحقق والحالة الحالية
 

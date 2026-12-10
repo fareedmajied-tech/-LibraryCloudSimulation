@@ -2227,7 +2227,7 @@
         <h3 class="scenario-subheading" id="implementationTestEvidenceTitle" data-i18n="implementationTestEvidenceTitle">الحالة الفعلية لهذا التحقق</h3>
         <ul class="scenario-summary">
           <li data-i18n="implementationEvidence1">نجح تجميع 15 ملف Java باستخدام JDK 21 وملفات JAR المحلية.</li>
-          <li data-i18n="implementationEvidence2">محاولة تشغيل نقطة الدخول لم تؤكد بدء جلسة خلال 120 ثانية؛ وعند الفحص لم توجد جلسة Debug نشطة.</li>
+          <li data-i18n="implementationEvidence2">محاولتا تشغيل عبر Java Debug لم تؤكدا بدء الجلسة خلال 120 ثانية؛ لم توجد جلسة نشطة، وظهرت CommandNotFoundException في طرفية Java Debug.</li>
           <li data-i18n="implementationEvidence3">لم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv؛ لذلك لا توجد صفوف CSV حديثة أو نتيجة تحقق PASS.</li>
           <li data-i18n="implementationEvidence4">قيم التكلفة ومجسات الشبكة أدناه نتائج مسجلة سابقًا في ملفات المشروع/الوثيقة، ولم يُعَد تشغيلها في هذه الجولة.</li>
         </ul>
@@ -2253,6 +2253,16 @@
           </tbody>
         </table>
       </div>
+
+      <figure class="network-topology-figure">
+        <img src="image/afaq-waei-performance-chart.svg" data-alt="implementationPerformanceChart" alt="Previously recorded VM profile performance comparison">
+        <figcaption data-i18n="implementationPerformanceChartCaption">رسم للمقاييس المسجلة سابقًا؛ متوسط CPU execution وMakespan بالثواني. لم تُعَد التجربة في هذا التحقق.</figcaption>
+      </figure>
+
+      <figure class="network-topology-figure">
+        <img src="image/afaq-waei-cost-chart.svg" data-alt="implementationCostChart" alt="Previously recorded partial cost comparison">
+        <figcaption data-i18n="implementationCostChartCaption">رسم للتكلفة الجزئية المسجلة سابقًا؛ تشمل CPU وRAM والتخزين فقط، ولا تشمل نقل البيانات.</figcaption>
+      </figure>
 
       <div class="table-scroll">
         <p class="scenario-copy" data-i18n="implementationMeasurementNote">قيم مجسات الشبكة المسجلة سابقًا؛ حجم الحزمة 1.000 Mbit، والفرق = زمن الاستقبال المقاس − الزمن المحسوب. تاريخ التشغيل الأصلي غير محفوظ.</p>
@@ -2846,15 +2856,19 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           implementationProbeTitle: "جمع النتائج وCSV",
           implementationProbeText: "يجمع المصدّر نتائج CloudSim بعد التنفيذ ويخصص تكلفة CPU للـCloudlets؛ التصدير الفعلي لم يُتحقق منه بعد.",
           implementationLimitationsTitle: "حدود النمذجة الحالية",
-          implementationLimitationsText: "مجسات الشبكة اختبارات منفصلة بحزم مفردة، وليست نقل بيانات Cloudlet؛ ولا تمثل ازدحامًا أو طوابير أو سعة نقل ديناميكية. تكلفة النقل تبقى غير متاحة دون قياس فعلي.",
+          implementationLimitationsText: "مجسات الشبكة اختبارات منفصلة بحزم مفردة، وليست نقل بيانات Cloudlet؛ ولا تمثل ازدحامًا أو طوابير أو سعة نقل ديناميكية. تكلفة النقل الفعلية بوحدة USD/GB تبقى غير متاحة دون قياس؛ وقد يقدّر EconomicComparisonRunner رسوم السعة المحجوزة وفق فرضية تعليمية منفصلة لا تمثل المرور.",
           implementationTestTitle: "النتائج المسجلة وحالة التحقق",
           implementationTestIntro: "نجح تجميع المصادر محليًا؛ أما تشغيل المحاكاة وإنتاج CSV في هذه الجولة فلم يتأكدا، لذا لا تُعرض نتائج جديدة على أنها ناجحة.",
           implementationTestEvidenceTitle: "الحالة الفعلية لهذا التحقق",
           implementationEvidence1: "نجح تجميع 15 ملف Java باستخدام JDK 21 وملفات JAR المحلية.",
-          implementationEvidence2: "محاولة تشغيل نقطة الدخول لم تؤكد بدء جلسة خلال 120 ثانية؛ وعند الفحص لم توجد جلسة Debug نشطة.",
+          implementationEvidence2: "محاولتا تشغيل عبر Java Debug (بالبناء التلقائي وبمسار classpath صريح) لم تؤكدا بدء الجلسة خلال 120 ثانية؛ لم توجد جلسة نشطة، وظهرت CommandNotFoundException في طرفية Java Debug.",
           implementationEvidence3: "لم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv؛ لذلك لا توجد صفوف CSV حديثة أو نتيجة تحقق PASS.",
           implementationEvidence4: "قيم التكلفة ومجسات الشبكة أدناه نتائج مسجلة سابقًا في ملفات المشروع/الوثيقة، ولم يُعَد تشغيلها في هذه الجولة.",
-          implementationCostNote: "نتائج المتطلب الخامس المسجلة في COST_ANALYSIS_RESULTS.txt؛ ليست إعادة تشغيل حديثة. التكلفة تشمل CPU وRAM والتخزين، ولا تشمل نقل البيانات.",
+          implementationCostNote: "النتائج المسجلة تاريخيًا في COST_ANALYSIS_RESULTS.txt هي تكلفة جزئية ولا تشمل bandwidth. اختير لاحقًا في EconomicComparisonRunner تقدير تعليمي للسعة المحجوزة: 0.01 USD/GB × 450 GB لكل Gbps-hour = 4.50 USD/Gbps-hour، محسوبًا على bandwidth ومدة VM. هذا ليس قياسًا لحركة المرور أو سعر مزوّد، ولم تُعَد التجربة بهذا النموذج.",
+          implementationPerformanceChartCaption: "رسم للمقاييس المسجلة سابقًا؛ متوسط CPU execution وMakespan بالثواني. لم تُعَد التجربة في هذا التحقق.",
+          implementationPerformanceChartAlt: "مقارنة أداء ملفات VM من نتائج مسجلة سابقًا",
+          implementationCostChartCaption: "رسم للتكلفة الجزئية المسجلة سابقًا؛ تشمل CPU وRAM والتخزين فقط، ولا تشمل نقل البيانات.",
+          implementationCostChartAlt: "مقارنة التكلفة الجزئية من نتائج مسجلة سابقًا",
           implementationScenarioHeader: "السيناريو",
           implementationVmHeader: "VMs",
           implementationCloudletHeader: "Cloudlets ناجحة/فاشلة",
@@ -2929,7 +2943,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareCostCsvTitle: "نموذج التكلفة وتخصيص Cloudlet وتصدير CSV",
           softwareCostFormulaIntro: "تحسب تكلفة VM من مدة إنشاء/تدمير VM الفعلية والأسعار التعليمية المعلنة. المعادلات المستخدمة:",
           softwareCostExample: "مثال من الأسعار الافتراضية: VM بواحد vCPU وذاكرة 2 GiB وتخزين 50 GiB لمدة ساعة يكلف CPU ‏0.180 + RAM ‏0.004 + تخزين ‏0.005 = ‏0.189 USD قبل تكلفة النقل.",
-          softwareCostPolicy: "كل Cloudlet على VM يأخذ نسبة من تكلفة CPU لتلك الـVM بناءً على Actual CPU Time؛ لذلك مجموع الحصص يساوي تكلفة CPU للـVM حين تكون أزمنة Cloudlets موجبة ومتاحة. لا يعاد تحميل RAM والتخزين على كل Cloudlet. أسعار المشروع أكاديمية وليست عرضًا تجاريًا. تكلفة transfer تبقى unavailable إذا اختير نموذج USD/GB ولم يقدم قياس فعلي.",
+          softwareCostPolicy: "كل Cloudlet على VM يأخذ نسبة من تكلفة CPU لتلك الـVM بناءً على Actual CPU Time؛ لذلك مجموع الحصص يساوي تكلفة CPU للـVM حين تكون أزمنة Cloudlets موجبة ومتاحة. لا يعاد تحميل RAM والتخزين أو bandwidth على كل Cloudlet. أسعار المشروع أكاديمية وليست عرضًا تجاريًا. تبقى تكلفة النقل بوحدة USD/GB غير متاحة دون قياس؛ أما نموذج السعة المحجوزة فيقدّر الرسوم من Mbps ومدة VM ولا يمثل حركة مرور فعلية.",
           softwareCsvSchemaIntro: "الرأس المطلوب بالترتيب؛ StartTime وFinishTime وExecutionTime ثوانٍ، Cost بالدولار، وExecutionTime هو Actual CPU Time:",
           softwareStatusPolicy: "تُترجم الحالة من ثوابت CloudSim الفعلية إلى CREATED وREADY وQUEUED وIN_EXECUTION وSUCCESS وFAILED وCANCELED وPAUSED وRESUMED وRESOURCE_UNAVAILABLE؛ أي قيمة غير مدعومة تثير خطأً بدل إخفائها.",
           softwareCsvValidationText: "المصدّر يستخدم UTF-8 وPath/Files، يقتبس الحقول ويضاعف علامات الاقتباس داخلها، ينشئ المجلد، يكتب فوق الملف المتوقع، ثم يعيد قراءته للتحقق من الرأس وعدد الأعمدة والصفوف والقيم. المسار نسبي لمجلد تشغيل المشروع؛ والنجاح لا يثبت إلا بعد وجود ملف صالح.",
@@ -3345,15 +3359,19 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           implementationProbeTitle: "Result Collection and CSV",
           implementationProbeText: "The exporter collects CloudSim results after execution and allocates CPU cost to Cloudlets; an actual export has not yet been verified.",
           implementationLimitationsTitle: "Current Modeling Limits",
-          implementationLimitationsText: "Network probes are isolated single-packet tests, not Cloudlet data transfers; they do not model congestion, queues, or dynamic transfer capacity. Transfer cost is unavailable without an actual measurement.",
+          implementationLimitationsText: "Network probes are isolated single-packet tests, not Cloudlet data transfers; they do not model congestion, queues, or dynamic transfer capacity. Actual USD/GB transfer cost is unavailable without a measurement; EconomicComparisonRunner may instead estimate reserved-capacity charges under a separate educational assumption, not traffic.",
           implementationTestTitle: "Recorded Results and Verification Status",
           implementationTestIntro: "Source compilation passed locally; however, simulation startup and CSV generation were not confirmed in this verification round, so no new results are reported as successful.",
           implementationTestEvidenceTitle: "Status of This Verification",
           implementationEvidence1: "Compilation passed for 15 Java source files using JDK 21 and the local JAR dependencies.",
-          implementationEvidence2: "The launch attempt did not confirm a session within 120 seconds; no active Java Debug session was found when checked.",
+          implementationEvidence2: "Two Java Debug launch attempts (automatic build and explicit classpath) did not confirm startup within 120 seconds; no active session was found, and the Java Debug terminal showed CommandNotFoundException.",
           implementationEvidence3: "results/csv/afaq_waei_cloudlet_results.csv was not created; therefore no current CSV rows or PASS validation are available.",
           implementationEvidence4: "The cost and network-probe values below are previously recorded project/document results; they were not rerun in this round.",
-          implementationCostNote: "Requirement 5 results recorded in COST_ANALYSIS_RESULTS.txt; not a new run. Cost includes CPU, RAM, and storage, and excludes data transfer.",
+          implementationCostNote: "The historical results in COST_ANALYSIS_RESULTS.txt are partial and exclude bandwidth. EconomicComparisonRunner was later configured with an educational reserved-capacity estimate: USD 0.01/GB × 450 GB per Gbps-hour = USD 4.50/Gbps-hour, charged against VM bandwidth and lifetime. This is not a traffic measurement or provider quote, and the experiment has not been rerun with this model.",
+          implementationPerformanceChartCaption: "Chart of previously recorded average CPU execution and makespan in seconds; the experiment was not rerun in this audit.",
+          implementationPerformanceChartAlt: "VM profile performance comparison from previously recorded results",
+          implementationCostChartCaption: "Chart of previously recorded partial cost; includes CPU, RAM, and storage only, excluding data transfer.",
+          implementationCostChartAlt: "Partial cost comparison from previously recorded results",
           implementationScenarioHeader: "Scenario",
           implementationVmHeader: "VMs",
           implementationCloudletHeader: "Successful/failed Cloudlets",
@@ -3428,7 +3446,7 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareCostCsvTitle: "Cost model, Cloudlet allocation, and CSV export",
           softwareCostFormulaIntro: "VM cost uses actual VM creation/destruction lifetime and the declared educational rates. The implemented equations are:",
           softwareCostExample: "Example using default rates: a VM with 1 vCPU, 2 GiB RAM, and 50 GiB storage for one hour costs CPU USD 0.180 + RAM USD 0.004 + storage USD 0.005 = USD 0.189 before transfer.",
-          softwareCostPolicy: "Each Cloudlet on a VM receives a share of that VM's CPU cost in proportion to actual CPU time; the shares reconcile to VM CPU cost when Cloudlet times are positive and available. RAM and storage are not charged again per Cloudlet. Project rates are academic assumptions, not a commercial quote. Transfer cost stays unavailable when USD/GB pricing is selected without an actual measurement.",
+          softwareCostPolicy: "Each Cloudlet on a VM receives a share of that VM's CPU cost in proportion to actual CPU time; the shares reconcile to VM CPU cost when Cloudlet times are positive and available. RAM, storage, and bandwidth are not charged again per Cloudlet. Project rates are academic assumptions, not a commercial quote. USD/GB transfer cost remains unavailable without a measurement; the reserved-capacity model estimates charges from Mbps and VM lifetime and does not represent actual traffic.",
           softwareCsvSchemaIntro: "Required header and order; StartTime, FinishTime, and ExecutionTime are seconds, Cost is USD, and ExecutionTime means actual CPU time:",
           softwareStatusPolicy: "Actual CloudSim status constants are translated to CREATED, READY, QUEUED, IN_EXECUTION, SUCCESS, FAILED, CANCELED, PAUSED, RESUMED, and RESOURCE_UNAVAILABLE; unsupported values throw an error instead of being hidden.",
           softwareCsvValidationText: "The exporter uses UTF-8 and Path/Files, quotes fields and doubles embedded quotes, creates the directory, overwrites the expected file, and reads it back to validate header, row count, column count, and values. The path is relative to the project run directory; success requires a valid file to exist.",
