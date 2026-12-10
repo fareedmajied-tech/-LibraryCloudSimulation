@@ -2382,10 +2382,11 @@
             </thead>
             <tbody>
               <tr><td>Host / PE</td><td>6 Hosts؛ لكل Host: 8 PEs، ‏20,000 MIPS إجماليًا (2,500 لكل PE)، ‏32,768 MiB RAM، ‏1,000,000 MiB storage، ‏10,000 Mbps</td><td data-i18n="softwareConfigHost">يمثل كل Host سعة مادية. MIPS تقيس قدرة المعالجة في النموذج؛ MiB للذاكرة والتخزين، وMbps لل bandwidth. خفض السعة قد يرفض تخصيص VM.</td></tr>
+              <tr><td data-i18n="softwareConfigCpuVendorLabel">الشركة المصنّعة / طراز CPU</td><td data-i18n="softwareConfigCpuVendorValue">غير محدد؛ Host افتراضي بمعمارية x86</td><td data-i18n="softwareConfigCpuVendorImpact">لا يحدد النموذج معالج AMD أو Intel أو طرازًا فعليًا. x86 وصف للمعمارية في Datacenter، بينما موارد Host ممثلة بعدد PEs وقيم MIPS والذاكرة والتخزين وعرض النطاق.</td></tr>
               <tr><td>VM</td><td>12 VMs؛ 2 vPE × 2,000 MIPS = 4,000 MIPS، ‏4,096 MiB RAM، ‏100,000 MiB storage، ‏1,000 Mbps؛ حد المضيف الأساسي VMان</td><td data-i18n="softwareConfigVm">الـvPE قدرة افتراضية لا نواة فعلية مستقلة. ترتبط VMs بالـHosts عبر سياسة التخصيص، ولا يعني تطابق الرقم أن VM ID هو Host ID.</td></tr>
               <tr><td>Cloudlet</td><td>18؛ واحد PE لكل Cloudlet؛ أحجام 10,000 / 20,000 / 40,000 MI؛ ملف/خرج 300 / 300 bytes</td><td data-i18n="softwareConfigCloudlet">MI هو طول العمل الحاسوبي، وPE هو الطلب المتوازي؛ أحجام الملف/الخرج بيانات وصفية ولا تنشئ حركة الشبكة في هذا التنفيذ.</td></tr>
               <tr><td>Schedulers</td><td><code>VmSchedulerTimeShared</code> على Host؛ و<code>CloudletSchedulerTimeShared</code> في VM الأساسي</td><td data-i18n="softwareConfigSchedulers">مجدول Host يوزع MIPS بين VMs، ومجدول VM يوزع وقت CPU بين Cloudlets. SpaceShared في تجارب المقارنة ينتظر توفر PE بدل المشاركة المتزامنة.</td></tr>
-              <tr><td>Datacenter / Allocation</td><td><code>Datacenter</code> و<code>DatacenterBroker</code> من CloudSim 3.0.3؛ balanced first-fit أساسيًا</td><td data-i18n="softwareConfigDatacenter">السياسة الأساسية تحافظ على السلوك الحالي؛ FitVmAllocationPolicy مستخدم في تجارب First/Best/Worst Fit المنفصلة. تكاليف التقرير من نموذج المشروع لا من تعرفة Datacenter.</td></tr>
+              <tr><td>Datacenter / Allocation</td><td><code>Datacenter</code> و<code>DatacenterBroker</code> من CloudSim 3.0.3؛ Balanced First-Fit أساسيًا</td><td data-i18n="softwareConfigDatacenter">التشغيل الأساسي يستخدم Balanced First-Fit بحد VMين لكل Host. المقارنة المنفصلة تعرف ست تركيبات: First/Best/Worst Fit مع TimeShared/SpaceShared. تكاليف التقرير من نموذج المشروع لا من تعرفة Datacenter.</td></tr>
               <tr><td>Network probes</td><td>16 عقدة و15 وصلة؛ مجسات منفصلة بـ1.000 Mbit في النتائج المسجلة</td><td data-i18n="softwareConfigNetwork">NetworkTopology تربط كيانات CloudSim بالطوبولوجيا؛ القياسات لا تمثل نقل Cloudlet أو ازدحامًا ديناميكيًا.</td></tr>
             </tbody>
           </table>
@@ -2928,10 +2929,13 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareConfigValueHeader: "الإعداد الافتراضي الفعلي",
           softwareConfigImpactHeader: "دلالته وأثره",
           softwareConfigHost: "يمثل كل Host سعة مادية. MIPS تقيس قدرة المعالجة في النموذج؛ MiB للذاكرة والتخزين، وMbps لل bandwidth. خفض السعة قد يرفض تخصيص VM.",
+          softwareConfigCpuVendorLabel: "الشركة المصنّعة / طراز CPU",
+          softwareConfigCpuVendorValue: "غير محدد؛ Host افتراضي بمعمارية x86",
+          softwareConfigCpuVendorImpact: "لا يحدد النموذج معالج AMD أو Intel أو طرازًا فعليًا. x86 وصف للمعمارية في Datacenter، بينما موارد Host ممثلة بعدد PEs وقيم MIPS والذاكرة والتخزين وعرض النطاق.",
           softwareConfigVm: "الـvPE قدرة افتراضية لا نواة فعلية مستقلة. ترتبط VMs بالـHosts عبر سياسة التخصيص، ولا يعني تطابق الرقم أن VM ID هو Host ID.",
           softwareConfigCloudlet: "MI هو طول العمل الحاسوبي، وPE هو الطلب المتوازي؛ أحجام الملف/الخرج بيانات وصفية ولا تنشئ حركة الشبكة في هذا التنفيذ.",
           softwareConfigSchedulers: "مجدول Host يوزع MIPS بين VMs، ومجدول VM يوزع وقت CPU بين Cloudlets. SpaceShared في تجارب المقارنة ينتظر توفر PE بدل المشاركة المتزامنة.",
-          softwareConfigDatacenter: "السياسة الأساسية تحافظ على السلوك الحالي؛ FitVmAllocationPolicy مستخدم في تجارب First/Best/Worst Fit المنفصلة. تكاليف التقرير من نموذج المشروع لا من تعرفة Datacenter.",
+          softwareConfigDatacenter: "التشغيل الأساسي يستخدم Balanced First-Fit بحد VMين لكل Host. المقارنة المنفصلة تعرف ست تركيبات: First/Best/Worst Fit مع TimeShared/SpaceShared. تكاليف التقرير من نموذج المشروع لا من تعرفة Datacenter.",
           softwareConfigNetwork: "NetworkTopology تربط كيانات CloudSim بالطوبولوجيا؛ القياسات لا تمثل نقل Cloudlet أو ازدحامًا ديناميكيًا.",
           softwareWorkloadMapping: "لكل فريق ثلاث Cloudlets: الحمل الخفيف والثقيل إلى VM الفريق، والحمل المتوسط إلى VM الخدمات المشتركة المقابل. الربط صريح بمعرّف VM، وتتحقق المحاكاة من الطلبات قبل الإرسال.",
           softwareAlgorithmsTitle: "الخوارزميات والمقاييس والمعادلات",
@@ -3433,10 +3437,13 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareConfigValueHeader: "Actual default configuration",
           softwareConfigImpactHeader: "Meaning and effect",
           softwareConfigHost: "Each Host represents physical capacity. MIPS models processing capacity; MiB is used for memory and storage, and Mbps for bandwidth. Reducing capacity can cause VM allocation to fail.",
+          softwareConfigCpuVendorLabel: "CPU manufacturer / model",
+          softwareConfigCpuVendorValue: "Not specified; generic x86 virtual Host",
+          softwareConfigCpuVendorImpact: "The model specifies no AMD or Intel processor or physical CPU model. x86 is the Datacenter architecture label; Host resources are represented by PE counts, MIPS, memory, storage, and bandwidth.",
           softwareConfigVm: "A vPE is virtual processing capacity, not an independent physical core. VMs are placed on Hosts by the allocation policy; equal numeric IDs do not mean VM ID equals Host ID.",
           softwareConfigCloudlet: "MI is modeled work length and PE is parallel processing demand; file/output sizes are metadata and do not create network traffic in this implementation.",
           softwareConfigSchedulers: "The Host scheduler divides MIPS among VMs; the VM scheduler divides CPU time among Cloudlets. SpaceShared experiments wait for free PEs instead of concurrent sharing.",
-          softwareConfigDatacenter: "The baseline policy preserves current behavior; FitVmAllocationPolicy is used in separate First/Best/Worst Fit experiments. Reported costs come from the project model, not Datacenter tariffs.",
+          softwareConfigDatacenter: "The baseline uses Balanced First-Fit with a two-VM-per-Host cap. The separate comparison defines six combinations: First/Best/Worst Fit with TimeShared/SpaceShared. Reported costs come from the project model, not Datacenter tariffs.",
           softwareConfigNetwork: "NetworkTopology maps CloudSim entities to the topology; these measurements are not Cloudlet transfers or dynamic congestion.",
           softwareWorkloadMapping: "Each team has three Cloudlets: light and heavy work bind to its team VM, while medium work binds to its corresponding shared-services VM. Bindings use explicit VM IDs and are validated before submission.",
           softwareAlgorithmsTitle: "Algorithms, metrics, and equations",
