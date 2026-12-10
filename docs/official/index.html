@@ -2397,6 +2397,25 @@
 
       <section class="scenario-section" aria-labelledby="softwareAlgorithmsTitle">
         <h3 class="scenario-subheading" id="softwareAlgorithmsTitle" data-i18n="softwareAlgorithmsTitle">الخوارزميات والمقاييس والمعادلات</h3>
+        <h4 data-i18n="algorithmInventoryHeading">سجل الخوارزميات ومكان استخدامها</h4>
+        <div class="table-scroll">
+          <table class="network-topology-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="algorithmInventoryMethodHeader">الخوارزمية / الدالة</th>
+                <th scope="col" data-i18n="algorithmInventoryBehaviorHeader">الآلية والاستخدام في المشروع</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>CompanyCloudSimulation.BalancedVmAllocationPolicy</code></td><td data-i18n="algorithmBaselinePlacement">سياسة التشغيل الأساسي: تمر على Hosts بترتيب القائمة وتخصص VM لأول Host يقبله CloudSim، حتى حد VMين لكل Host؛ ويظل CloudSim مسؤولًا عن التحقق الفعلي من الموارد. ظهرت هذه السياسة في سجل التشغيل المقدم.</td></tr>
+              <tr><td><code>FitVmAllocationPolicy.Strategy</code></td><td data-i18n="algorithmFitPlacement">سياسات المقارنة: First Fit يختار أول Host مؤهل حسب ID تصاعدي؛ Best Fit يختار أدنى متوسط سعة متبقية بعد التخصيص الافتراضي؛ Worst Fit يختار أعلاها. تحسم المساواة بأدنى Host ID. يعرف SchedulingComparisonRunner ست تركيبات مع جدولة Cloudlet؛ نتائج التشغيل الكاملة لهذه المقارنة غير مؤكدة.</td></tr>
+              <tr><td><code>VmSchedulerTimeShared</code></td><td data-i18n="algorithmHostScheduler">مجدول على مستوى Host يوزع قدرة MIPS المتاحة بين VMs؛ وهو المجدول المستخدم في التشغيل الأساسي وتجارب placement.</td></tr>
+              <tr><td><code>CloudletSchedulerTimeShared</code> / <code>CloudletSchedulerSpaceShared</code></td><td data-i18n="algorithmCloudletScheduler">الأول يشارك قدرة VM بين Cloudlets المتزامنة ويستخدمه التشغيل الأساسي؛ الثاني ينتظر حتى تتاح PEs المطلوبة. المقارنة المعرفة تجمع كلا النوعين مع First/Best/Worst Fit.</td></tr>
+              <tr><td><code>NetworkTransferCalculator.calculate</code></td><td data-i18n="algorithmRouting">يستخدم Dijkstra لاختيار المسار ذي أقل مجموع لتأخير الانتشار؛ ثم يضيف زمن تسلسل الحزمة لكل وصلة. لا تدخل bandwidth في اختيار المسار، ولا يحاكي النموذج الطوابير أو الازدحام.</td></tr>
+              <tr><td><code>CloudletCostAllocator.allocateCpuCosts</code></td><td data-i18n="algorithmCostAllocation">توزع تكلفة CPU لكل VM تناسبيًا مع Actual CPU Time للـCloudlets على VM نفسه؛ الحصة الأخيرة ذات الزمن الموجب تأخذ المتبقي الحسابي. اجتاز تصحيح lookup اختبار انحدار مخصصًا؛ إعادة تشغيل المحاكاة الكاملة بعد الإصلاح ما زالت غير مؤكدة.</td></tr>
+            </tbody>
+          </table>
+        </div>
         <h4 data-i18n="softwarePlacementHeading">سياسات VM placement</h4>
         <p data-i18n="softwarePlacementText">First Fit يجرب Hosts المؤهلة حسب Host ID تصاعديًا. Best Fit وWorst Fit يرتبان المضيفين بعد افتراض التخصيص، ثم يختاران أقل/أعلى متوسط لبواقي CPU وRAM والتخزين وbandwidth بعد تطبيع كل مورد على سعته. الأوزان متساوية (0.25)، والتعادل لأدنى Host ID. هذا مقياس اختيار، وليس تنبؤًا بالأداء.</p>
         <pre class="implementation-code"><code>score = 0.25 * (remainingCpu / totalCpu
@@ -2975,6 +2994,15 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareConfigNetwork: "NetworkTopology تربط كيانات CloudSim بالطوبولوجيا؛ القياسات لا تمثل نقل Cloudlet أو ازدحامًا ديناميكيًا.",
           softwareWorkloadMapping: "لكل فريق ثلاث Cloudlets: الحمل الخفيف والثقيل إلى VM الفريق، والحمل المتوسط إلى VM الخدمات المشتركة المقابل. الربط صريح بمعرّف VM، وتتحقق المحاكاة من الطلبات قبل الإرسال.",
           softwareAlgorithmsTitle: "الخوارزميات والمقاييس والمعادلات",
+          algorithmInventoryHeading: "سجل الخوارزميات ومكان استخدامها",
+          algorithmInventoryMethodHeader: "الخوارزمية / الدالة",
+          algorithmInventoryBehaviorHeader: "الآلية والاستخدام في المشروع",
+          algorithmBaselinePlacement: "سياسة التشغيل الأساسي: تمر على Hosts بترتيب القائمة وتخصص VM لأول Host يقبله CloudSim، حتى حد VMين لكل Host؛ ويظل CloudSim مسؤولًا عن التحقق الفعلي من الموارد. ظهرت هذه السياسة في سجل التشغيل المقدم.",
+          algorithmFitPlacement: "سياسات المقارنة: First Fit يختار أول Host مؤهل حسب ID تصاعدي؛ Best Fit يختار أدنى متوسط سعة متبقية بعد التخصيص الافتراضي؛ Worst Fit يختار أعلاها. تحسم المساواة بأدنى Host ID. يعرف SchedulingComparisonRunner ست تركيبات مع جدولة Cloudlet؛ نتائج التشغيل الكاملة لهذه المقارنة غير مؤكدة.",
+          algorithmHostScheduler: "مجدول على مستوى Host يوزع قدرة MIPS المتاحة بين VMs؛ وهو المجدول المستخدم في التشغيل الأساسي وتجارب placement.",
+          algorithmCloudletScheduler: "الأول يشارك قدرة VM بين Cloudlets المتزامنة ويستخدمه التشغيل الأساسي؛ الثاني ينتظر حتى تتاح PEs المطلوبة. المقارنة المعرفة تجمع كلا النوعين مع First/Best/Worst Fit.",
+          algorithmRouting: "يستخدم Dijkstra لاختيار المسار ذي أقل مجموع لتأخير الانتشار؛ ثم يضيف زمن تسلسل الحزمة لكل وصلة. لا تدخل bandwidth في اختيار المسار، ولا يحاكي النموذج الطوابير أو الازدحام.",
+          algorithmCostAllocation: "توزع تكلفة CPU لكل VM تناسبيًا مع Actual CPU Time للـCloudlets على VM نفسه؛ الحصة الأخيرة ذات الزمن الموجب تأخذ المتبقي الحسابي. اجتاز تصحيح lookup اختبار انحدار مخصصًا؛ إعادة تشغيل المحاكاة الكاملة بعد الإصلاح ما زالت غير مؤكدة.",
           softwarePlacementHeading: "سياسات VM placement",
           softwarePlacementText: "First Fit يجرب Hosts المؤهلة حسب Host ID تصاعديًا. Best Fit وWorst Fit يرتبان المضيفين بعد افتراض التخصيص، ثم يختاران أقل/أعلى متوسط لبواقي CPU وRAM والتخزين وbandwidth بعد تطبيع كل مورد على سعته. الأوزان متساوية (0.25)، والتعادل لأدنى Host ID. هذا مقياس اختيار، وليس تنبؤًا بالأداء.",
           softwareSchedulingHeading: "جدولة Cloudlet والمقاييس",
@@ -3502,6 +3530,15 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           softwareConfigNetwork: "NetworkTopology maps CloudSim entities to the topology; these measurements are not Cloudlet transfers or dynamic congestion.",
           softwareWorkloadMapping: "Each team has three Cloudlets: light and heavy work bind to its team VM, while medium work binds to its corresponding shared-services VM. Bindings use explicit VM IDs and are validated before submission.",
           softwareAlgorithmsTitle: "Algorithms, metrics, and equations",
+          algorithmInventoryHeading: "Algorithm inventory and project usage",
+          algorithmInventoryMethodHeader: "Algorithm / function",
+          algorithmInventoryBehaviorHeader: "Mechanism and use in the project",
+          algorithmBaselinePlacement: "Baseline placement: iterate Hosts in list order and give a VM to the first Host accepted by CloudSim, up to two VMs per Host; CloudSim still enforces actual resource constraints. This policy appeared in the supplied run log.",
+          algorithmFitPlacement: "Comparison policies: First Fit selects the first eligible Host by ascending ID; Best Fit selects the lowest mean post-allocation residual capacity; Worst Fit selects the highest. Ties use the lowest Host ID. SchedulingComparisonRunner defines six combinations with Cloudlet schedulers; successful full comparison runs remain unverified.",
+          algorithmHostScheduler: "Host-level scheduler that shares available MIPS among VMs; used by the baseline and placement experiments.",
+          algorithmCloudletScheduler: "The first shares VM capacity among concurrent Cloudlets and is used by the baseline; the second waits until the requested PEs are free. The defined comparison combines both with First/Best/Worst Fit.",
+          algorithmRouting: "Uses Dijkstra to select the path with the lowest sum of propagation delays, then adds packet serialization time per link. Bandwidth does not affect route selection; queues and congestion are not modeled.",
+          algorithmCostAllocation: "Distributes each VM's CPU cost among its Cloudlets in proportion to actual CPU time; the last positive-time share receives the arithmetic residual. The lookup fix passed a focused regression check; a complete simulation rerun after the fix remains unverified.",
           softwarePlacementHeading: "VM placement policies",
           softwarePlacementText: "First Fit tries eligible Hosts in ascending Host ID order. Best Fit and Worst Fit rank candidates after hypothetical allocation, choosing the lowest/highest mean of remaining CPU, RAM, storage, and bandwidth fractions, each normalized by capacity. Weights are equal (0.25), and ties go to the lowest Host ID. This is a selection heuristic, not a performance prediction.",
           softwareSchedulingHeading: "Cloudlet scheduling and metrics",
