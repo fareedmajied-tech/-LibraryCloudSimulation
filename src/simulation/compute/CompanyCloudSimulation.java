@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.cloudbus.cloudsim.Cloudlet;
 import org.cloudbus.cloudsim.CloudletScheduler;
@@ -649,12 +650,30 @@ public final class CompanyCloudSimulation {
                         "Cloudlet CPU cost allocation is incomplete for VM " + vm.getId()
                                 + ": expected " + measuredCloudletCount
                                 + " measured Cloudlets but found " + allocatedCloudletCount + ".");
-                require(Math.abs(allocatedCost - vmCpuCost)
-                                <= Math.max(1.0e-12, Math.abs(vmCpuCost) * 1.0e-9),
-                        String.format(Locale.US,
-                                "Cloudlet CPU costs do not reconcile to VM %d: allocated $%.15g, "
-                                        + "VM CPU cost $%.15g, total Cloudlet CPU time %.9f s.",
-                                vm.getId(), allocatedCost, vmCpuCost, totalCpuTime));
+                if (Math.abs(allocatedCost - vmCpuCost)
+                        > Math.max(1.0e-12, Math.abs(vmCpuCost) * 1.0e-9)) {
+                    String allocationEvidence = returnedCloudlets.stream()
+                            .filter(cloudlet -> cloudlet.getVmId() == vm.getId())
+                            .map(cloudlet -> {
+                                OptionalDouble cost = cloudletCpuCosts.get(cloudlet.getCloudletId());
+                                String allocated = cost == null || cost.isEmpty()
+                                        ? "N/A"
+                                        : String.format(Locale.US, "%.15g", cost.getAsDouble());
+                                return String.format(Locale.US,
+                                        "Cloudlet %d: vm=%d, cpu=%.9f s, allocated=$%s",
+                                        cloudlet.getCloudletId(), cloudlet.getVmId(),
+                                        cloudlet.getActualCPUTime(), allocated);
+                            })
+                            .collect(Collectors.joining("; "));
+                    String allocatorClass = String.valueOf(
+                            CloudletCostAllocator.class.getResource("CloudletCostAllocator.class"));
+                    throw new IllegalStateException(String.format(Locale.US,
+                            "Cloudlet CPU costs do not reconcile to VM %d: allocated $%.15g, "
+                                    + "VM CPU cost $%.15g, total Cloudlet CPU time %.9f s. "
+                                    + "Allocator class: %s. Cloudlet allocations: [%s].",
+                            vm.getId(), allocatedCost, vmCpuCost, totalCpuTime,
+                            allocatorClass, allocationEvidence));
+                }
             }
         }
     }
