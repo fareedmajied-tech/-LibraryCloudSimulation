@@ -2219,17 +2219,18 @@
         <span class="section-heading__number" aria-hidden="true">20</span>
         <div>
           <h2 id="implementationTestTitle" data-i18n="implementationTestTitle">النتائج المسجلة وحالة التحقق</h2>
-          <p data-i18n="implementationTestIntro">نجح تجميع المصادر محليًا؛ أما تشغيل المحاكاة وإنتاج CSV في هذه الجولة فلم يتأكدا، لذا لا تُعرض نتائج جديدة على أنها ناجحة.</p>
+          <p data-i18n="implementationTestIntro">سجل المستخدم يثبت إكمال 18/18 Cloudlet؛ ثم فشل تحقق جمع تكلفة CPU للـVM 1 قبل تصدير CSV. كُشف خطأ مفتاح الخريطة وصُحح، لكن إعادة التشغيل الكاملة والتصدير بعد الإصلاح لم يتأكدا.</p>
         </div>
       </div>
 
       <section class="scenario-section" aria-labelledby="implementationTestEvidenceTitle">
         <h3 class="scenario-subheading" id="implementationTestEvidenceTitle" data-i18n="implementationTestEvidenceTitle">الحالة الفعلية لهذا التحقق</h3>
         <ul class="scenario-summary">
-          <li data-i18n="implementationEvidence1">نجح تجميع 16 ملف Java باستخدام JDK 21 وملفات JAR المحلية.</li>
-          <li data-i18n="implementationEvidence2">محاولتا تشغيل عبر Java Debug لم تؤكدا بدء الجلسة خلال 120 ثانية؛ لم توجد جلسة نشطة، وظهرت CommandNotFoundException في طرفية Java Debug.</li>
-          <li data-i18n="implementationEvidence3">لم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv؛ لذلك لا توجد صفوف CSV حديثة أو نتيجة تحقق PASS.</li>
-          <li data-i18n="implementationEvidence4">قيم التكلفة ومجسات الشبكة أدناه نتائج مسجلة سابقًا في ملفات المشروع/الوثيقة، ولم يُعَد تشغيلها في هذه الجولة.</li>
+          <li data-i18n="implementationEvidence1">نجح تجميع ملفات Java الـ16، ونجح اختبار انحدار مخصص يثبت مطابقة مجموع تكلفة CPU للـVM بعد تصحيح مفتاح Cloudlet.</li>
+          <li data-i18n="implementationEvidence2">سجل المستخدم إكمال 18/18 Cloudlet بنجاح، مع 0 فشل و0 نتائج غير مستلمة؛ توقف البرنامج بعد ذلك في تحقق التكلفة وقبل إنشاء CSV.</li>
+          <li data-i18n="implementationEvidence5">أظهر VM 1 زمن CPU كليًا 25.000 ثانية: Cloudlet 1 (5 ثوانٍ) حصته 0.000402 USD وCloudlet 3 (20 ثانية) حصته 0.001608 USD؛ المجموع 0.002010 USD، مطابق لتكلفة CPU للـVM. سبب الصفر في التحقق كان استخدام كائن Cloudlet بدل Cloudlet ID كمفتاح؛ صُحح البحث إلى getCloudletId().</li>
+          <li data-i18n="implementationEvidence3">إعادة التشغيل الكاملة بعد الإصلاح لم تتأكد بعد، ولم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv أو يتحقق محتواه؛ لذلك لا توجد نتيجة تصدير PASS بعد.</li>
+          <li data-i18n="implementationEvidence4">قيم السيناريوهات الاقتصادية ومجسات الشبكة أدناه نتائج تاريخية محفوظة، وليست ناتجة عن إعادة تشغيل حديثة.</li>
         </ul>
       </section>
 
@@ -2895,12 +2896,13 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           implementationLimitationsTitle: "حدود النمذجة الحالية",
           implementationLimitationsText: "مجسات الشبكة اختبارات منفصلة بحزم مفردة، وليست نقل بيانات Cloudlet؛ ولا تمثل ازدحامًا أو طوابير أو سعة نقل ديناميكية. تكلفة النقل الفعلية بوحدة USD/GB تبقى غير متاحة دون قياس؛ وقد يقدّر EconomicComparisonRunner رسوم السعة المحجوزة وفق فرضية تعليمية منفصلة لا تمثل المرور.",
           implementationTestTitle: "النتائج المسجلة وحالة التحقق",
-          implementationTestIntro: "أكمل تشغيل سابق 18/18 Cloudlet لكنه توقف قبل التصدير عند مطابقة التكلفة. جرى تحديث المصدر لإصلاح التوزيع وإضافة CSV مستقل لكل نقطة تشغيل؛ التحقق runtime الجديد لم يكتمل، لذلك لا نعرض ملفات أو نتائج CSV غير موجودة.",
+          implementationTestIntro: "سجل المستخدم يثبت إكمال 18/18 Cloudlet؛ ثم فشل تحقق جمع تكلفة CPU للـVM 1 قبل تصدير CSV. كُشف خطأ مفتاح الخريطة وصُحح، لكن إعادة التشغيل الكاملة والتصدير بعد الإصلاح لم يتأكدا.",
           implementationTestEvidenceTitle: "الحالة الفعلية لهذا التحقق",
-          implementationEvidence1: "نجح تجميع ملفات Java الـ16 باستخدام JDK 21، كما نجح JavaDoc الصارم واختبار كتابة CSV والتهريب.",
-          implementationEvidence2: "أظهر تشغيل المستخدم نجاح 18/18 Cloudlets ثم توقفًا قبل CSV بسبب مطابقة تكلفة VM 1. عُدّل توزيع الرصيد الحسابي المتبقي وأُضيف تشخيص رقمي؛ محاولة Java Debug بعد الإصلاح لم تؤكد بدء الجلسة خلال 120 ثانية، لذا لم يُتحقق runtime من الإصلاح بعد.",
-          implementationEvidence3: "لم تُنشأ بعد ملفات CSV لنقاط التشغيل الخمس؛ لا توجد صفوف نتائج CloudSim حديثة أو تحقق PASS.",
-          implementationEvidence4: "قيم التكلفة ومجسات الشبكة أدناه نتائج مسجلة سابقًا في ملفات المشروع/الوثيقة، ولم يُعَد تشغيلها في هذه الجولة.",
+          implementationEvidence1: "نجح تجميع ملفات Java الـ16، ونجح اختبار انحدار مخصص يثبت مطابقة مجموع تكلفة CPU للـVM بعد تصحيح مفتاح Cloudlet.",
+          implementationEvidence2: "سجل المستخدم إكمال 18/18 Cloudlet بنجاح، مع 0 فشل و0 نتائج غير مستلمة؛ توقف البرنامج بعد ذلك في تحقق التكلفة وقبل إنشاء CSV.",
+          implementationEvidence3: "إعادة التشغيل الكاملة بعد الإصلاح لم تتأكد بعد، ولم يُنشأ ملف results/csv/afaq_waei_cloudlet_results.csv أو يتحقق محتواه؛ لذلك لا توجد نتيجة تصدير PASS بعد.",
+          implementationEvidence4: "قيم السيناريوهات الاقتصادية ومجسات الشبكة أدناه نتائج تاريخية محفوظة، وليست ناتجة عن إعادة تشغيل حديثة.",
+          implementationEvidence5: "أظهر VM 1 زمن CPU كليًا 25.000 ثانية: Cloudlet 1 (5 ثوانٍ) حصته 0.000402 USD وCloudlet 3 (20 ثانية) حصته 0.001608 USD؛ المجموع 0.002010 USD، مطابق لتكلفة CPU للـVM. سبب الصفر في التحقق كان استخدام كائن Cloudlet بدل Cloudlet ID كمفتاح؛ صُحح البحث إلى getCloudletId().",
           implementationCostNote: "النتائج المسجلة تاريخيًا في COST_ANALYSIS_RESULTS.txt هي تكلفة جزئية ولا تشمل bandwidth. اختير لاحقًا في EconomicComparisonRunner تقدير تعليمي للسعة المحجوزة: 0.01 USD/GB × 450 GB لكل Gbps-hour = 4.50 USD/Gbps-hour، محسوبًا على bandwidth ومدة VM. هذا ليس قياسًا لحركة المرور أو سعر مزوّد، ولم تُعَد التجربة بهذا النموذج.",
           implementationPerformanceChartCaption: "رسم للمقاييس المسجلة سابقًا؛ متوسط CPU execution وMakespan بالثواني. لم تُعَد التجربة في هذا التحقق.",
           implementationPerformanceChartAlt: "مقارنة أداء ملفات VM من نتائج مسجلة سابقًا",
@@ -3421,12 +3423,13 @@ var result = new simulation.network.model.NetworkTransferCalculator(topology)
           implementationLimitationsTitle: "Current Modeling Limits",
           implementationLimitationsText: "Network probes are isolated single-packet tests, not Cloudlet data transfers; they do not model congestion, queues, or dynamic transfer capacity. Actual USD/GB transfer cost is unavailable without a measurement; EconomicComparisonRunner may instead estimate reserved-capacity charges under a separate educational assumption, not traffic.",
           implementationTestTitle: "Recorded Results and Verification Status",
-          implementationTestIntro: "A previous run completed 18/18 Cloudlets but stopped during cost reconciliation before export. The source now fixes allocation handling and adds one CSV per entry point; fresh runtime verification is incomplete, so no nonexistent CSV or result is reported.",
+          implementationTestIntro: "The user's run completed 18/18 Cloudlets, then failed while summing VM 1 CPU allocations before CSV export. The map-key bug was identified and fixed, but a full rerun and export after the fix are not yet confirmed.",
           implementationTestEvidenceTitle: "Status of This Verification",
-          implementationEvidence1: "All 16 Java files compile with JDK 21; strict JavaDoc and a CSV writer escaping/write test also pass.",
-          implementationEvidence2: "The user's run completed 18/18 Cloudlets, then stopped before CSV export on VM 1 cost reconciliation. Residual CPU-cost allocation and numeric diagnostics were updated; a Java Debug attempt after the fix did not confirm startup within 120 seconds, so the fix is not yet runtime-verified.",
-          implementationEvidence3: "CSV files for the five entry points have not yet been created; there are no fresh CloudSim result rows or PASS validations.",
-          implementationEvidence4: "The cost and network-probe values below are previously recorded project/document results; they were not rerun in this round.",
+          implementationEvidence1: "All 16 Java files compile, and a focused regression check confirms VM CPU cost reconciles after the Cloudlet-ID lookup fix.",
+          implementationEvidence2: "The user's run recorded 18/18 successful Cloudlets, with 0 failed and 0 unreturned; execution then stopped in cost verification before CSV creation.",
+          implementationEvidence3: "A complete rerun after the fix is not yet confirmed, and results/csv/afaq_waei_cloudlet_results.csv has not been generated or validated; no CSV PASS is claimed.",
+          implementationEvidence4: "The economic scenario and network-probe values below are historical saved results, not outputs from a recent rerun.",
+          implementationEvidence5: "VM 1 recorded 25.000 total CPU seconds: Cloudlet 1 (5 s) received USD 0.000402 and Cloudlet 3 (20 s) USD 0.001608; the USD 0.002010 sum equals the VM CPU cost. Reconciliation had used the Cloudlet object instead of its Cloudlet ID as the map key; lookup now uses getCloudletId().",
           implementationCostNote: "The historical results in COST_ANALYSIS_RESULTS.txt are partial and exclude bandwidth. EconomicComparisonRunner was later configured with an educational reserved-capacity estimate: USD 0.01/GB × 450 GB per Gbps-hour = USD 4.50/Gbps-hour, charged against VM bandwidth and lifetime. This is not a traffic measurement or provider quote, and the experiment has not been rerun with this model.",
           implementationPerformanceChartCaption: "Chart of previously recorded average CPU execution and makespan in seconds; the experiment was not rerun in this audit.",
           implementationPerformanceChartAlt: "VM profile performance comparison from previously recorded results",
